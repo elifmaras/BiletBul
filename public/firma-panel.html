@@ -96,13 +96,19 @@
 
         .dashboard {
             width: 100%;
-            max-width: 1250px;
+            max-width: 1280px;
             margin: 35px auto;
-            padding: 0 20px;
+            padding: 0 20px 50px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .bottom-grid {
             display: grid;
-            grid-template-columns: 360px 1fr;
-            gap: 30px;
-            align-items: start;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            align-items: stretch;
         }
 
         .glass-card {
@@ -114,6 +120,8 @@
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         .glass-card::before {
@@ -128,9 +136,9 @@
         }
 
         .glass-card h2 {
-            font-size: 19px;
+            font-size: 18px;
             color: var(--primary-accent);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -139,14 +147,14 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 15px;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .stat-box {
             background: rgba(0, 0, 0, 0.55);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 16px;
+            padding: 15px;
             text-align: center;
         }
 
@@ -196,24 +204,70 @@
             gap: 12px;
         }
 
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            gap: 12px;
+        }
+
         .btn-primary {
             width: 100%;
             background: var(--primary-accent);
             color: var(--pure-black);
             border: none;
-            padding: 14px;
+            padding: 13px;
             border-radius: 10px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 1px;
             cursor: pointer;
-            margin-top: 8px;
+            margin-top: 6px;
             transition: all 0.3s;
         }
 
         .btn-primary:hover {
             background: #FFC0CB;
             box-shadow: 0 8px 20px var(--accent-glow);
+        }
+
+        .bus-list-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .bus-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        .bus-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .bus-item span b {
+            color: var(--primary-accent);
+        }
+
+        .action-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
         }
 
         table {
@@ -249,6 +303,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .btn-passengers:hover {
@@ -256,7 +311,24 @@
             color: var(--pure-black);
         }
 
-        /* YOLCU LİSTESİ MODALI */
+        .btn-delete {
+            background: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger-color);
+            color: var(--pure-black);
+        }
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -303,8 +375,8 @@
             cursor: pointer;
         }
 
-        @media (max-width: 960px) {
-            .dashboard {
+        @media (max-width: 900px) {
+            .bottom-grid, .form-row-3 {
                 grid-template-columns: 1fr;
             }
         }
@@ -322,53 +394,7 @@
 
     <div class="dashboard" id="panelContent" style="display: none;">
         
-        <!-- SOL KOLON: YENİ SEFER EKLE -->
-        <div class="glass-card">
-            <h2>Yeni Sefer Tanımla</h2>
-            <form id="seferEkleForm">
-                <div class="input-group">
-                    <label>Firmanıza Ait Otobüs</label>
-                    <select id="otobusSelect" required></select>
-                </div>
-
-                <div class="form-row">
-                    <div class="input-group">
-                        <label>Kalkış Şehri</label>
-                        <input type="text" id="kalkisSehri" placeholder="Örn: Sivas" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Varış Şehri</label>
-                        <input type="text" id="varisSehri" placeholder="Örn: Ankara" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="input-group">
-                        <label>Sefer Tarihi</label>
-                        <input type="date" id="seferTarihi" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Peron No</label>
-                        <input type="number" id="peronNo" min="1" max="50" placeholder="Örn: 4" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="input-group">
-                        <label>Kalkış Saati</label>
-                        <input type="time" id="kalkisSaati" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Varış Saati</label>
-                        <input type="time" id="varisSaati" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary" id="btnSeferEkle">+ Seferi Yayınla</button>
-            </form>
-        </div>
-
-        <!-- SAĞ KOLON: FİRMA SEFERLERİ VE DOLULUK -->
+        <!-- 1. EN ÜSTTE: FİRMA SEFER LİSTESİ -->
         <div class="glass-card">
             <h2 id="seferListTitle">Firmanıza Ait Seferler</h2>
 
@@ -395,17 +421,95 @@
                             <th>Güzergah</th>
                             <th>Tarih</th>
                             <th>Saat</th>
-                            <th>Otobüs / Doluluk</th>
+                            <th>Otobüs (ID • Plaka) / Doluluk</th>
                             <th>Peron</th>
-                            <th>İşlem</th>
+                            <th>Fiyat</th>
+                            <th>İşlemler</th>
                         </tr>
                     </thead>
                     <tbody id="seferTableBody">
-                        <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Yükleniyor...</td></tr>
+                        <tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Yükleniyor...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
+
+        <!-- 2. ALTTA YAN YANA İKİ KUTUCUK: SEFER EKLE & OTOBÜS EKLE -->
+        <div class="bottom-grid">
+            
+            <!-- SOL KUTU: YENİ SEFER TANIMLA -->
+            <div class="glass-card">
+                <h2>Yeni Sefer Tanımla</h2>
+                <form id="seferEkleForm">
+                    <div class="input-group">
+                        <label>Firmanıza Ait Otobüs (ID - Plaka)</label>
+                        <select id="otobusSelect" required></select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Kalkış Şehri</label>
+                            <input type="text" id="kalkisSehri" placeholder="Örn: Sivas" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Varış Şehri</label>
+                            <input type="text" id="varisSehri" placeholder="Örn: Ankara" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="input-group">
+                            <label>Sefer Tarihi</label>
+                            <input type="date" id="seferTarihi" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Kalkış Saati</label>
+                            <input type="time" id="kalkisSaati" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Varış Saati</label>
+                            <input type="time" id="varisSaati" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Peron No</label>
+                            <input type="number" id="peronNo" min="1" max="50" placeholder="Örn: 4" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Bilet Fiyatı (₺)</label>
+                            <input type="number" id="seferFiyati" min="1" step="0.01" placeholder="Örn: 350" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="btnSeferEkle">+ Seferi Yayınla</button>
+                </form>
+            </div>
+
+            <!-- SAĞ KUTU: OTOBÜS FİLO YÖNETİMİ -->
+            <div class="glass-card">
+                <h2>Otobüs Filo Yönetimi</h2>
+                <form id="otobusEkleForm">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Otobüs Plakası</label>
+                            <input type="text" id="yeniPlaka" placeholder="Örn: 46 MR 202" maxlength="15" style="text-transform: uppercase;" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Koltuk Kapasitesi</label>
+                            <input type="number" id="yeniKoltukSayisi" min="10" max="65" value="40" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btnOtobusEkle">+ Yeni Otobüs Ekle</button>
+                </form>
+
+                <div class="bus-list-title">Kayıtlı Filo Araçlarınız</div>
+                <div class="bus-list" id="otobusListesi"></div>
+            </div>
+
+        </div>
+
     </div>
 
     <!-- YOLCU LİSTESİ MODALI -->
@@ -454,7 +558,7 @@
                     `${authData.user.firma_adi} | ${authData.user.ad} ${authData.user.soy_ad}`;
                 document.getElementById('seferListTitle').innerText =
                     `${authData.user.firma_adi} - Sefer Listesi`;
-                document.getElementById('panelContent').style.display = 'grid';
+                document.getElementById('panelContent').style.display = 'flex';
 
                 await panelVerileriniYukle();
             } catch (err) {
@@ -470,9 +574,23 @@
             if (!data.success) return;
 
             const otobusSelect = document.getElementById('otobusSelect');
-            otobusSelect.innerHTML = data.otobusler.map(o =>
-                `<option value="${o.otobus_id}">Otobüs #${o.otobus_id} (${o.total_koltuk_sayisi} Koltuk)</option>`
-            ).join('');
+            const otobusListesi = document.getElementById('otobusListesi');
+
+            if (data.otobusler.length === 0) {
+                otobusSelect.innerHTML = `<option value="">Önce otobüs ekleyin</option>`;
+                otobusListesi.innerHTML = `<div style="color:var(--text-muted); font-size:13px; text-align:center;">Kayıtlı otobüs bulunmuyor.</div>`;
+            } else {
+                otobusSelect.innerHTML = data.otobusler.map(o =>
+                    `<option value="${o.otobus_id}">Otobüs #${o.otobus_id} - ${o.plaka} (${o.total_koltuk_sayisi} Koltuk)</option>`
+                ).join('');
+
+                otobusListesi.innerHTML = data.otobusler.map(o => `
+                    <div class="bus-item">
+                        <span><b>#${o.otobus_id} • ${o.plaka}</b> (${o.total_koltuk_sayisi} Koltuk • ${o.sefer_sayisi} Sefer)</span>
+                        <button type="button" class="btn-delete" onclick="otobusSil(${o.otobus_id})">Çıkar</button>
+                    </div>
+                `).join('');
+            }
 
             document.getElementById('statOtobus').innerText = data.otobusler.length;
             document.getElementById('statSefer').innerText = data.seferler.length;
@@ -481,32 +599,89 @@
 
             const tbody = document.getElementById('seferTableBody');
             if (data.seferler.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Firmanıza ait kayıtlı sefer bulunmuyor.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Firmanıza ait kayıtlı sefer bulunmuyor.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = data.seferler.map(s => {
                 const tarih = new Date(s.sefer_tarihi).toLocaleDateString('tr-TR');
                 const saat = `${formatSaat(s.kalkis_saati)} ➔ ${formatSaat(s.varis_saati)}`;
+                const fiyatMetin = Number(s.fiyat).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
                 return `
                     <tr>
                         <td><strong style="color:var(--primary-accent);">#${s.sefer_id}</strong></td>
                         <td>${s.kalkis_sehri} ➔ ${s.varis_sehri}</td>
                         <td>${tarih}</td>
                         <td>${saat}</td>
-                        <td>Otobüs #${s.otobus_id} (${s.satilan_koltuk}/${s.total_koltuk_sayisi})</td>
+                        <td><b>#${s.otobus_id}</b> • ${s.plaka} (${s.satilan_koltuk}/${s.total_koltuk_sayisi})</td>
                         <td>Peron ${s.peron}</td>
+                        <td><strong style="color:var(--success-color);">${fiyatMetin} ₺</strong></td>
                         <td>
-                            <button class="btn-passengers" onclick="yolculariGor(${s.sefer_id})">Yolcuları Gör</button>
+                            <div class="action-group">
+                                <button class="btn-passengers" onclick="yolculariGor(${s.sefer_id})">Yolcuları Gör</button>
+                                <button class="btn-delete" onclick="seferSil(${s.sefer_id})">Sil</button>
+                            </div>
                         </td>
                     </tr>
                 `;
             }).join('');
         }
 
+        // YENİ OTOBÜS EKLEME
+        document.getElementById('otobusEkleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnOtobusEkle');
+            btn.innerText = "Ekleniyor...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/firma/otobus-ekle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        plaka: document.getElementById('yeniPlaka').value.trim().toUpperCase(),
+                        total_koltuk_sayisi: document.getElementById('yeniKoltukSayisi').value
+                    })
+                });
+                const data = await res.json();
+                alert(data.message || data.error);
+                if (data.success) {
+                    document.getElementById('yeniPlaka').value = '';
+                    await panelVerileriniYukle();
+                }
+            } catch (err) {
+                alert("Otobüs eklenirken sunucu hatası oluştu.");
+            } finally {
+                btn.innerText = "+ Yeni Otobüs Ekle";
+                btn.disabled = false;
+            }
+        });
+
+        // OTOBÜS ÇIKARMA (SİLME)
+        async function otobusSil(otobusId) {
+            if (!confirm(`Otobüs #${otobusId} filonuzdan kalıcı olarak çıkarılsın mı?`)) return;
+
+            try {
+                const res = await fetch(`/api/firma/otobus/${otobusId}`, { method: 'DELETE' });
+                const data = await res.json();
+                alert(data.message || data.error);
+                if (data.success) {
+                    await panelVerileriniYukle();
+                }
+            } catch (err) {
+                alert("Otobüs silinirken sunucu hatası oluştu.");
+            }
+        }
+
         // YENİ SEFER EKLEME
         document.getElementById('seferEkleForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const otobusId = document.getElementById('otobusSelect').value;
+            if (!otobusId) {
+                alert("Önce firmanıza ait bir otobüs eklemelisiniz!");
+                return;
+            }
+
             const btn = document.getElementById('btnSeferEkle');
             btn.innerText = "Ekleniyor...";
             btn.disabled = true;
@@ -516,23 +691,22 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        otobus_id: document.getElementById('otobusSelect').value,
+                        otobus_id: otobusId,
                         kalkis_sehri: document.getElementById('kalkisSehri').value.trim(),
                         varis_sehri: document.getElementById('varisSehri').value.trim(),
                         sefer_tarihi: document.getElementById('seferTarihi').value,
                         peron: document.getElementById('peronNo').value,
                         kalkis_saati: document.getElementById('kalkisSaati').value,
-                        varis_saati: document.getElementById('varisSaati').value
+                        varis_saati: document.getElementById('varisSaati').value,
+                        fiyat: document.getElementById('seferFiyati').value
                     })
                 });
 
                 const data = await res.json();
+                alert(data.message || data.error);
                 if (data.success) {
-                    alert(data.message);
                     this.reset();
                     await panelVerileriniYukle();
-                } else {
-                    alert(data.message || data.error);
                 }
             } catch (err) {
                 alert("Sefer eklenirken sunucu hatası oluştu.");
@@ -541,6 +715,22 @@
                 btn.disabled = false;
             }
         });
+
+        // SEFER ÇIKARMA (SİLME)
+        async function seferSil(seferId) {
+            if (!confirm(`Sefer #${seferId} sistemden kaldırılsın mı?`)) return;
+
+            try {
+                const res = await fetch(`/api/firma/sefer/${seferId}`, { method: 'DELETE' });
+                const data = await res.json();
+                alert(data.message || data.error);
+                if (data.success) {
+                    await panelVerileriniYukle();
+                }
+            } catch (err) {
+                alert("Sefer silinirken sunucu hatası oluştu.");
+            }
+        }
 
         // SEFER YOLCULARINI GÖRÜNTÜLEME
         async function yolculariGor(seferId) {
