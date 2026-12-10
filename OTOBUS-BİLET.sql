@@ -614,4 +614,87 @@ INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id) VALUES
 ('Ahmet', 'Karadeniz', 'ahmet.karadeniz@biletbul.com', 'doga123', 1);
 GO
 
+USE [Otobus-Bilet];
+GO
 
+-- =========================================================
+--  OTOBÜS PLAKA VE SEFER FİYAT GÜNCELLEMELERİ (VARSAYILANSIZ)
+-- =========================================================
+USE [Otobus-Bilet];
+GO
+
+-- 1. Otobüs tablosuna zorunlu ve benzersiz plaka sütunu
+IF COL_LENGTH('Otobus', 'plaka') IS NULL
+BEGIN
+    ALTER TABLE Otobus ADD plaka VARCHAR(20) NULL;
+END
+GO
+
+UPDATE Otobus SET plaka = '61 DK 101' WHERE otobus_id = 101 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '53 YR 102' WHERE otobus_id = 102 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '53 FT 103' WHERE otobus_id = 103 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '34 YL 104' WHERE otobus_id = 104 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '06 YD 105' WHERE otobus_id = 105 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '46 MR 106' WHERE otobus_id = 106 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '58 IN 107' WHERE otobus_id = 107 AND plaka IS NULL;
+UPDATE Otobus SET plaka = '34 BB ' + CAST(otobus_id AS VARCHAR(10)) WHERE plaka IS NULL;
+GO
+
+ALTER TABLE Otobus ALTER COLUMN plaka VARCHAR(20) NOT NULL;
+IF OBJECT_ID('UQ_Otobus_Plaka', 'UQ') IS NULL
+BEGIN
+    ALTER TABLE Otobus ADD CONSTRAINT UQ_Otobus_Plaka UNIQUE (plaka);
+END
+GO
+
+-- 2. Sefer tablosuna varsayılansız (DEFAULT olmadan) fiyat sütunu
+IF COL_LENGTH('Sefer', 'fiyat') IS NULL
+BEGIN
+    ALTER TABLE Sefer ADD fiyat DECIMAL(10,2) NULL;
+END
+GO
+
+DECLARE @ConstraintName NVARCHAR(200);
+SELECT @ConstraintName = dc.name
+FROM sys.default_constraints dc
+JOIN sys.columns c ON dc.parent_object_id = c.object_id AND dc.parent_column_id = c.column_id
+WHERE dc.parent_object_id = OBJECT_ID('Sefer') AND c.name = 'fiyat';
+
+IF @ConstraintName IS NOT NULL
+    EXEC('ALTER TABLE Sefer DROP CONSTRAINT [' + @ConstraintName + ']');
+GO
+
+UPDATE Sefer SET fiyat = 350.00 WHERE fiyat IS NULL;
+GO
+
+ALTER TABLE Sefer ALTER COLUMN fiyat DECIMAL(10,2) NOT NULL;
+IF OBJECT_ID('CK_Sefer_Fiyat', 'C') IS NULL
+BEGIN
+    ALTER TABLE Sefer ADD CONSTRAINT CK_Sefer_Fiyat CHECK (fiyat > 0);
+END
+GO
+
+-- 3. Sefer Arama Procedure (S.fiyat dahil güncel hali)
+ALTER PROCEDURE [dbo].[UygunSeferleriListele]
+    @p_kalkis VARCHAR(50),
+    @p_varis VARCHAR(50),
+    @p_tarih DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        S.sefer_id AS [Sefer No],
+        F.firma_adi AS [Firma Adı],
+        S.kalkis_saati AS [Kalkış],
+        S.varis_saati AS [Varış],
+        S.peron AS [Peron],
+        O.total_koltuk_sayisi AS [Kapasite],
+        S.fiyat AS [Fiyat]
+    FROM Sefer S
+    INNER JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id
+    INNER JOIN Firma F ON O.ot_firma_id = F.firma_id
+    WHERE S.kalkis_sehri = @p_kalkis
+      AND S.varis_sehri = @p_varis
+      AND S.sefer_tarihi = @p_tarih;
+END;
+GO
