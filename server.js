@@ -2,20 +2,46 @@ const express = require('express');
 const sql = require('mssql');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs'); // Dosya kontrolü için
+const fs = require('fs');
+const session = require('express-session');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// 1. STATİK DOSYALARI AÇ (HTML/CSS/JS/Resimler için)
-// Eskisi: app.use(express.static(__dirname));
+// OTURUM (SESSION) YAPILANDIRMASI
+app.use(session({
+    secret: 'biletbul-secret-key-2026',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        maxAge: 1000 * 60 * 60 * 3
+    }
+}));
+
+// YETKİLENDİRME (AUTHORIZATION) MIDDLEWARE'LERİ
+function girisZorunlu(req, res, next) {
+    if (!req.session.user) {
+        return res.status(401).json({ success: false, message: "Önce giriş yapmalısınız." });
+    }
+    next();
+}
+
+function firmaYetkilisiZorunlu(req, res, next) {
+    if (!req.session.user || req.session.user.rol !== 'FIRMA_SAHIBI') {
+        return res.status(403).json({ success: false, message: "Bu alana sadece firma yetkilileri erişebilir." });
+    }
+    next();
+}
+
+// 1. STATİK DOSYALARI AÇ
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 2. VERİTABANI BAĞLANTISI (Buraya KENDİ şifreni yaz!)
+// 2. VERİTABANI BAĞLANTISI
 const dbConfig = {
     user: 'sa',
-    password: 'BiletBul2026', 
+    password: 'BiletBul2026',
     server: 'localhost',
     database: 'Otobus-Bilet',
     port: 1433,
@@ -25,11 +51,10 @@ const dbConfig = {
     }
 };
 
-// 3. ANA SAYFAYI GÖSTERME (Hata kontrolü eklendi)
+// 3. ANA SAYFAYI GÖSTERME
 app.get('/', (req, res) => {
-   // Eskisi: const indexPath = path.join(__dirname, 'index.html');
-const indexPath = path.join(__dirname, 'public', 'index.html');
-    
+    const indexPath = path.join(__dirname, 'public', 'index.html');
+
     if (fs.existsSync(indexPath)) {
         res.sendFile(indexPath);
     } else {
@@ -41,7 +66,7 @@ const indexPath = path.join(__dirname, 'public', 'index.html');
     }
 });
 
-// 4. SEFER ARAMA API (Maraş ve İnce Turizm için)
+// 4. SEFER ARAMA API
 app.get('/api/seferler', async (req, res) => {
     try {
         const { kalkis, varis, tarih } = req.query;
@@ -58,17 +83,15 @@ app.get('/api/seferler', async (req, res) => {
     }
 });
 
-// 5. KOLTUK BİLGİSİ API (SQL'deki gerçek dolu koltuklar için)
+// 5. KOLTUK BİLGİSİ API
 app.get('/api/koltuklar/:seferId', async (req, res) => {
     try {
         const pool = await sql.connect(dbConfig);
-        
-        // Sefer detayları
+
         const seferRes = await pool.request()
             .input('seferId', sql.Int, req.params.seferId)
             .query(`SELECT S.*, O.total_koltuk_sayisi FROM Sefer S JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id WHERE S.sefer_id = @seferId`);
-        
-      // Dolu koltuklar ve cinsiyetler (LEFT JOIN ile esnek hale getirdik)
+
         const doluRes = await pool.request()
             .input('seferId', sql.Int, req.params.seferId)
             .query(`
@@ -93,31 +116,24 @@ app.get('/api/koltuklar/:seferId', async (req, res) => {
 // BİLET SATIN ALMA (ÖDEME) API'Sİ
 app.post('/api/satin-al', async (req, res) => {
     try {
-        // req.body içinden 'sifre' değişkenini de alıyoruz
-        const { tcNo, ad, soyad, sifre, kartNo, skt, cvc, seferId, koltuklar } = req.body; 
+        const { tcNo, ad, soyad, sifre, kartNo, skt, cvc, seferId, koltuklar } = req.body;
         const pool = await sql.connect(dbConfig);
 
-        // --- YENİ EKLENEN: GERÇEK ÜYE ŞİFRESİ KONTROLÜ ---
-        // SQL'den kullanıcının gerçek şifresini çekip kontrol ediyoruz
         const yolcuCheck = await pool.request()
             .input('tc_no', sql.Char(11), tcNo)
             .query('SELECT sifre FROM Yolcu WHERE tc_no = @tc_no');
 
-        // Eğer TC yoksa:
         if (yolcuCheck.recordset.length === 0) {
             return res.status(400).json({ success: false, error: 'Sisteme kayıtlı böyle bir TC Kimlik Numarası bulunamadı!' });
         }
 
-        // Eğer TC var ama girilen şifre veritabanındaki ile uyuşmuyorsa:
         if (yolcuCheck.recordset[0].sifre !== sifre) {
             return res.status(400).json({ success: false, error: 'Girdiğiniz üyelik şifresi hatalı! Lütfen tekrar deneyin.' });
         }
-        // --------------------------------------------------
 
-        // Şifre doğruysa, seçilen her koltuk için SQL'deki kayıt motorunu (Procedure) çalıştır
         for (let koltuk of koltuklar) {
             let cinsiyet = koltuk.gender === 'female' ? 'K' : 'E';
-            let biletFiyati = 300; 
+            let biletFiyati = 300;
 
             await pool.request()
                 .input('p_tc_no', sql.Char(11), tcNo)
@@ -129,11 +145,10 @@ app.post('/api/satin-al', async (req, res) => {
                 .input('p_cvc', sql.Char(3), cvc)
                 .input('p_sefer_id', sql.Int, parseInt(seferId))
                 .input('p_koltuk_no', sql.Int, koltuk.num)
-                .input('p_fiyat', sql.Decimal(10,2), biletFiyati)
+                .input('p_fiyat', sql.Decimal(10, 2), biletFiyati)
                 .execute('SP_BiletSatinAl');
         }
 
-        // --- YENİ EKLENEN KISIM: Kesilen Biletlerin PNR (bilet_id) numaralarını bul ---
         const pnrResult = await pool.request()
             .input('tc', sql.Char(11), tcNo)
             .input('sefer', sql.Int, parseInt(seferId))
@@ -144,46 +159,257 @@ app.post('/api/satin-al', async (req, res) => {
                 WHERE SA.tc_no = @tc AND B.sefer_id = @sefer
                 ORDER BY B.bilet_id DESC
             `);
-        
-        // PNR numaralarını bir diziye (array) çevirip sıralamasını düzeltiyoruz
+
         const pnrListesi = pnrResult.recordset.map(r => r.bilet_id).reverse();
 
-        // Yanıt kısmında pnrs bilgisini de frontend'e yolluyoruz:
         res.json({ success: true, message: "Biletler başarıyla oluşturuldu!", pnrs: pnrListesi });
-
-        res.json({ success: true, message: "Biletler başarıyla oluşturuldu!" });
     } catch (err) {
         console.error("Satın Alma Hatası:", err);
         res.status(500).json({ success: false, error: err.message });
     }
 });
 
-// ÜYE GİRİŞİ API'Sİ
+// ROL BAZLI GİRİŞ API'Sİ (YOLCU + FİRMA YETKİLİSİ)
 app.post('/api/login', async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, loginType } = req.body;
         const pool = await sql.connect(dbConfig);
 
-        // Yolcu tablosunda bu email ve şifreye sahip biri var mı kontrol ediyoruz
+        // 1. FİRMA YETKİLİSİ GİRİŞİ
+        if (loginType === 'firma') {
+            if (!email || !email.toLowerCase().endsWith('@biletbul.com')) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Firma yetkilisi girişi için @biletbul.com uzantılı kurumsal e-posta adresi zorunludur!"
+                });
+            }
+
+            const result = await pool.request()
+                .input('email', sql.VarChar(100), email)
+                .input('sifre', sql.VarChar(100), password)
+                .query(`
+                    SELECT FY.yetkili_id, FY.ad, FY.soy_ad, FY.e_mail, FY.firma_id, F.firma_adi
+                    FROM Firma_Yetkilisi FY
+                    INNER JOIN Firma F ON FY.firma_id = F.firma_id
+                    WHERE FY.e_mail = @email AND FY.sifre = @sifre
+                `);
+
+            if (result.recordset.length > 0) {
+                const yetkili = result.recordset[0];
+                req.session.user = {
+                    id: yetkili.yetkili_id,
+                    ad: yetkili.ad,
+                    soy_ad: yetkili.soy_ad,
+                    email: yetkili.e_mail,
+                    firma_id: yetkili.firma_id,
+                    firma_adi: yetkili.firma_adi,
+                    rol: 'FIRMA_SAHIBI'
+                };
+                return res.json({
+                    success: true,
+                    message: "Firma yetkilisi girişi başarılı",
+                    rol: 'FIRMA_SAHIBI',
+                    redirect: 'firma-panel.html',
+                    user: req.session.user
+                });
+            } else {
+                return res.json({ success: false, message: "Hatalı firma yetkilisi e-postası veya şifresi!" });
+            }
+        }
+
+        // 2. YOLCU GİRİŞİ
         const result = await pool.request()
             .input('email', sql.VarChar(100), email)
             .input('sifre', sql.VarChar(100), password)
             .query(`
-                SELECT tc_no, ad, soy_ad 
+                SELECT tc_no, ad, soy_ad, e_mail
                 FROM Yolcu 
                 WHERE e_mail = @email AND sifre = @sifre
             `);
 
         if (result.recordset.length > 0) {
-            // Eşleşme bulundu, kullanıcı sisteme kayıtlı!
             const user = result.recordset[0];
-            res.json({ success: true, message: "Giriş başarılı", user: user });
+            req.session.user = {
+                id: user.tc_no,
+                tc_no: user.tc_no,
+                ad: user.ad,
+                soy_ad: user.soy_ad,
+                email: user.e_mail,
+                rol: 'YOLCU'
+            };
+            res.json({
+                success: true,
+                message: "Giriş başarılı",
+                rol: 'YOLCU',
+                redirect: 'index.html',
+                user: req.session.user
+            });
         } else {
-            // Eşleşme yok (Yanlış şifre veya email)
             res.json({ success: false, message: "Hatalı e-posta veya şifre girdiniz!" });
         }
     } catch (err) {
         console.error("Giriş Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// FİRMA YETKİLİSİ KAYIT API'Sİ (@biletbul.com ZORUNLU)
+app.post('/api/firma/register', async (req, res) => {
+    try {
+        const { ad, soyad, email, sifre, firma_id } = req.body;
+
+        if (!email || !email.toLowerCase().endsWith('@biletbul.com')) {
+            return res.status(400).json({
+                success: false,
+                message: "Firma yetkilisi kaydı için @biletbul.com uzantılı e-posta adresi zorunludur!"
+            });
+        }
+
+        const pool = await sql.connect(dbConfig);
+
+        const checkResult = await pool.request()
+            .input('email', sql.VarChar(100), email)
+            .query(`SELECT yetkili_id FROM Firma_Yetkilisi WHERE e_mail = @email`);
+
+        if (checkResult.recordset.length > 0) {
+            return res.json({ success: false, message: "Bu kurumsal e-posta adresi zaten kayıtlı!" });
+        }
+
+        await pool.request()
+            .input('ad', sql.VarChar(50), ad)
+            .input('soyad', sql.VarChar(50), soyad)
+            .input('email', sql.VarChar(100), email)
+            .input('sifre', sql.VarChar(100), sifre)
+            .input('firma_id', sql.Int, parseInt(firma_id))
+            .query(`
+                INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+                VALUES (@ad, @soyad, @email, @sifre, @firma_id)
+            `);
+
+        res.json({ success: true, message: "Firma yetkilisi kaydı başarıyla oluşturuldu." });
+    } catch (err) {
+        console.error("Firma Yetkilisi Kayıt Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// AKTİF OTURUM BİLGİSİ KONTROLÜ
+app.get('/api/me', (req, res) => {
+    if (!req.session.user) {
+        return res.json({ loggedIn: false });
+    }
+    res.json({ loggedIn: true, user: req.session.user });
+});
+
+// ÇIKIŞ YAPMA API'Sİ
+app.post('/api/logout', (req, res) => {
+    req.session.destroy(() => {
+        res.json({ success: true, message: "Çıkış yapıldı." });
+    });
+});
+
+// FİRMA YETKİLİSİ: KENDİ OTOBÜS VE SEFERLERİNİ GETİRME
+app.get('/api/firma/panel-verileri', firmaYetkilisiZorunlu, async (req, res) => {
+    try {
+        const firmaId = req.session.user.firma_id;
+        const pool = await sql.connect(dbConfig);
+
+        const otobusler = await pool.request()
+            .input('firmaId', sql.Int, firmaId)
+            .query(`SELECT otobus_id, total_koltuk_sayisi FROM Otobus WHERE ot_firma_id = @firmaId`);
+
+        const seferler = await pool.request()
+            .input('firmaId', sql.Int, firmaId)
+            .query(`
+                SELECT 
+                    S.sefer_id, S.sefer_tarihi, S.kalkis_saati, S.varis_saati,
+                    S.kalkis_sehri, S.varis_sehri, S.peron, O.otobus_id, O.total_koltuk_sayisi,
+                    COUNT(K.bilet_id) AS satilan_koltuk
+                FROM Sefer S
+                INNER JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id
+                LEFT JOIN Koltuk K ON S.sefer_id = K.sefer_id AND K.bilet_id IS NOT NULL
+                WHERE O.ot_firma_id = @firmaId
+                GROUP BY S.sefer_id, S.sefer_tarihi, S.kalkis_saati, S.varis_saati,
+                         S.kalkis_sehri, S.varis_sehri, S.peron, O.otobus_id, O.total_koltuk_sayisi
+                ORDER BY S.sefer_tarihi DESC, S.kalkis_saati ASC
+            `);
+
+        res.json({
+            success: true,
+            yetkili: req.session.user,
+            otobusler: otobusler.recordset,
+            seferler: seferler.recordset
+        });
+    } catch (err) {
+        console.error("Firma Panel Verileri Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// FİRMA YETKİLİSİ: KENDİ FİRMASINA YENİ SEFER EKLEME
+app.post('/api/firma/sefer-ekle', firmaYetkilisiZorunlu, async (req, res) => {
+    try {
+        const firmaId = req.session.user.firma_id;
+        const { sefer_tarihi, kalkis_saati, varis_saati, kalkis_sehri, varis_sehri, peron, otobus_id } = req.body;
+        const pool = await sql.connect(dbConfig);
+
+        const otobusKontrol = await pool.request()
+            .input('otobusId', sql.Int, parseInt(otobus_id))
+            .input('firmaId', sql.Int, firmaId)
+            .query(`SELECT otobus_id FROM Otobus WHERE otobus_id = @otobusId AND ot_firma_id = @firmaId`);
+
+        if (otobusKontrol.recordset.length === 0) {
+            return res.status(403).json({ success: false, message: "Bu otobüs firmanıza ait değil!" });
+        }
+
+        const maxId = await pool.request().query(`SELECT ISNULL(MAX(sefer_id), 500) + 1 AS yeni_id FROM Sefer`);
+        const yeniSeferId = maxId.recordset[0].yeni_id;
+
+        await pool.request()
+            .input('sefer_id', sql.Int, yeniSeferId)
+            .input('sefer_tarihi', sql.Date, sefer_tarihi)
+            .input('kalkis_saati', sql.VarChar(8), kalkis_saati.length === 5 ? kalkis_saati + ':00' : kalkis_saati)
+            .input('varis_saati', sql.VarChar(8), varis_saati.length === 5 ? varis_saati + ':00' : varis_saati)
+            .input('kalkis_sehri', sql.VarChar(50), kalkis_sehri)
+            .input('varis_sehri', sql.VarChar(50), varis_sehri)
+            .input('peron', sql.Int, parseInt(peron))
+            .input('otobus_id', sql.Int, parseInt(otobus_id))
+            .query(`
+                INSERT INTO Sefer (sefer_id, sefer_tarihi, kalkis_saati, varis_saati, kalkis_sehri, varis_sehri, peron, sefer_otobus_id)
+                VALUES (@sefer_id, @sefer_tarihi, @kalkis_saati, @varis_saati, @kalkis_sehri, @varis_sehri, @peron, @otobus_id)
+            `);
+
+        res.json({ success: true, message: "Yeni sefer başarıyla eklendi!", sefer_id: yeniSeferId });
+    } catch (err) {
+        console.error("Sefer Ekleme Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// FİRMA YETKİLİSİ: KENDİ SEFERİNDEKİ YOLCULARI LİSTELEME
+app.get('/api/firma/sefer/:seferId/yolcular', firmaYetkilisiZorunlu, async (req, res) => {
+    try {
+        const firmaId = req.session.user.firma_id;
+        const pool = await sql.connect(dbConfig);
+
+        const result = await pool.request()
+            .input('seferId', sql.Int, parseInt(req.params.seferId))
+            .input('firmaId', sql.Int, firmaId)
+            .query(`
+                SELECT K.koltuk_no, B.bilet_id AS pnr, Y.ad + ' ' + Y.soy_ad AS yolcu, Y.cinsiyet, Y.telefon
+                FROM Koltuk K
+                INNER JOIN Sefer S ON K.sefer_id = S.sefer_id
+                INNER JOIN Otobus OB ON S.sefer_otobus_id = OB.otobus_id
+                INNER JOIN Bilet B ON K.bilet_id = B.bilet_id
+                INNER JOIN Satin_Alir SA ON B.bilet_id = SA.bilet_id
+                INNER JOIN Yolcu Y ON SA.tc_no = Y.tc_no
+                WHERE K.sefer_id = @seferId AND OB.ot_firma_id = @firmaId AND K.bilet_id IS NOT NULL
+                ORDER BY K.koltuk_no ASC
+            `);
+
+        res.json({ success: true, yolcular: result.recordset });
+    } catch (err) {
+        console.error("Yolcu Listesi Hatası:", err);
         res.status(500).json({ success: false, error: err.message });
     }
 });
@@ -194,7 +420,6 @@ app.post('/api/register', async (req, res) => {
         const { tcNo, ad, soyad, cinsiyet, telefon, email, sifre } = req.body;
         const pool = await sql.connect(dbConfig);
 
-        // 1. Önce kontrol edelim: Bu TC veya E-Posta zaten kayıtlı mı?
         const checkResult = await pool.request()
             .input('tc', sql.Char(11), tcNo)
             .input('email', sql.VarChar(100), email)
@@ -204,7 +429,6 @@ app.post('/api/register', async (req, res) => {
             return res.json({ success: false, message: "Bu TC Kimlik Numarası veya E-Posta adresi zaten sistemde kayıtlı!" });
         }
 
-        // 2. Kayıtlı değilse, veritabanına aslanlar gibi ekle
         await pool.request()
             .input('tc', sql.Char(11), tcNo)
             .input('ad', sql.VarChar(50), ad)
@@ -231,7 +455,6 @@ app.post('/api/sorgula', async (req, res) => {
         const { pnr, iletisim } = req.body;
         const pool = await sql.connect(dbConfig);
 
-        // Bilet_id (PNR) ve Yolcu iletişim bilgisi eşleşiyor mu diye dev bir sorgu atıyoruz
         const result = await pool.request()
             .input('pnr', sql.Int, parseInt(pnr))
             .input('iletisim', sql.VarChar(100), iletisim)
@@ -257,10 +480,8 @@ app.post('/api/sorgula', async (req, res) => {
             `);
 
         if (result.recordset.length > 0) {
-            // Bilet bulundu!
             res.json({ success: true, bilet: result.recordset[0] });
         } else {
-            // Bilet yok veya iletişim bilgisi yanlış
             res.json({ success: false, message: "Bilet bulunamadı. Lütfen PNR numaranızı ve iletişim bilginizi kontrol edin." });
         }
     } catch (err) {
@@ -275,7 +496,6 @@ app.post('/api/biletlerim', async (req, res) => {
         const { email, sifre } = req.body;
         const pool = await sql.connect(dbConfig);
 
-        // 1. Önce e-posta ve şifreyi kontrol edelim
         const authResult = await pool.request()
             .input('email', sql.VarChar(100), email)
             .input('sifre', sql.VarChar(100), sifre)
@@ -287,7 +507,6 @@ app.post('/api/biletlerim', async (req, res) => {
 
         const tcNo = authResult.recordset[0].tc_no;
 
-        // 2. Kullanıcı doğruysa, o TC'ye ait TÜM biletleri çekelim
         const biletResult = await pool.request()
             .input('tc_no', sql.Char(11), tcNo)
             .query(`
@@ -333,10 +552,10 @@ app.get('/api/bilet-detay/:pnr', async (req, res) => {
                 WHERE B.bilet_id = @pnr
             `);
 
-        if(result.recordset.length > 0) res.json({ success: true, bilet: result.recordset[0] });
+        if (result.recordset.length > 0) res.json({ success: true, bilet: result.recordset[0] });
         else res.json({ success: false, message: "Bilet bulunamadı." });
-    } catch (err) { 
-        res.status(500).json({ success: false, error: err.message }); 
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
     }
 });
 
@@ -348,11 +567,11 @@ app.post('/api/iade-et', async (req, res) => {
         await pool.request()
             .input('p_bilet_id', sql.Int, parseInt(pnr))
             .execute('SP_BiletIade');
-            
+
         res.json({ success: true, message: "İade başarılı." });
-    } catch (err) { 
+    } catch (err) {
         console.error("İade Hatası:", err);
-        res.status(500).json({ success: false, error: err.message }); 
+        res.status(500).json({ success: false, error: err.message });
     }
 });
 
@@ -360,8 +579,7 @@ app.post('/api/uye-sifre-dogrula', async (req, res) => {
     try {
         const { email, sifre } = req.body;
         const pool = await sql.connect(dbConfig);
-        
-        // Kullanıcı tablosunda bu email ve şifreye sahip biri var mı?
+
         const result = await pool.request()
             .input('email', sql.VarChar, email)
             .input('sifre', sql.VarChar, sifre)
