@@ -92,6 +92,7 @@
             <div class="summary-detail">Güzergah: <span id="summaryRoute">-</span></div>
             <div class="summary-detail">Tarih: <span id="summaryDate">-</span></div>
             <div class="summary-detail">Saat: <span id="summaryTime">-</span></div>
+            <div class="summary-detail">Bilet Fiyatı: <span id="summaryUnitPrice">-</span></div>
             <br>
             <div class="summary-detail" style="border-top: 1px solid #333; padding-top: 15px;">
                 Seçilen Koltuk(lar): <span id="selectedSeatsText">Yok</span>
@@ -115,23 +116,33 @@
     </div>
 
     <script>
-        const ticketPrice = 300; 
+        let ticketPrice = 0; 
         let selectedSeats = []; 
         let pendingSeatElement = null; 
         let pendingSeatNumber = null;
         let currentSeferId = null;
+
+        function formatPara(tutar) {
+            return Number(tutar).toLocaleString('tr-TR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             const urlParams = new URLSearchParams(window.location.search);
             currentSeferId = urlParams.get('sefer_id') || '507'; 
 
             try {
-                const response = await fetch(`http://localhost:3000/api/koltuklar/${currentSeferId}`);
+                const response = await fetch(`/api/koltuklar/${currentSeferId}`);
                 const data = await response.json();
 
                 if (data.sefer) {
+                    ticketPrice = Number(data.sefer.fiyat) || 0;
+
                     document.getElementById('summaryRoute').innerText = `${data.sefer.kalkis_sehri} ➔ ${data.sefer.varis_sehri}`;
                     document.getElementById('summaryDate').innerText = new Date(data.sefer.sefer_tarihi).toLocaleDateString('tr-TR');
+                    document.getElementById('summaryUnitPrice').innerText = `${formatPara(ticketPrice)} ₺`;
                     
                     let saat = String(data.sefer.kalkis_saati);
                     if (saat.includes('T')) {
@@ -156,26 +167,20 @@
             let currentRow = document.createElement('div');
             currentRow.className = 'seat-row';
 
-            // API'den ne geldiğini tarayıcı konsolunda (F12) görmek için ekliyoruz
-            console.log("API'den Gelen Dolu Koltuklar: ", doluKoltuklar);
-
             for (let i = 1; i <= kapasite; i++) {
                 const seatDiv = document.createElement('div');
                 seatDiv.textContent = i;
                 
-                // GİZLİ TEHLİKE 1 ÇÖZÜMÜ: parseInt kullanarak tipleri eşitliyoruz
                 const doluMu = doluKoltuklar.find(k => parseInt(k.koltuk_no) === i);
 
-                // --- SENİN HARİKA VE KUSURSUZ MANTIĞIN BURADA ---
                 if (doluMu) {
-                    let cinsiyetClass = 'male'; // Sistem çökmesin diye varsayılan
+                    let cinsiyetClass = 'male';
                     let sqlCinsiyet = 'Bilinmiyor'; 
                     
                     if (doluMu.cinsiyet) {
                         let cinsiyet = String(doluMu.cinsiyet).trim().toUpperCase();
                         sqlCinsiyet = cinsiyet; 
                         
-                        // Cinsiyet K ise pembe, E ise mavi yapıyoruz.
                         if (cinsiyet.startsWith('K') || cinsiyet === 'KADIN') {
                             cinsiyetClass = 'female';
                         } else if (cinsiyet.startsWith('E') || cinsiyet === 'ERKEK') {
@@ -184,14 +189,11 @@
                     }
                     
                     seatDiv.className = `seat ${cinsiyetClass}`; 
-                    
-                    // RADAR: Fareyle koltuğun üzerine gelince SQL'den ne geldiğini gör
-                    seatDiv.title = `SQL'den Gelen: [${sqlCinsiyet}]`; 
+                    seatDiv.title = `Dolu (${sqlCinsiyet})`; 
                 } else {
                     seatDiv.className = 'seat empty';
                     seatDiv.onclick = function() { handleSeatClick(this, i); };
                 }
-                // --- KOD BURADA BİTİYOR ---
 
                 currentRow.appendChild(seatDiv);
 
@@ -248,7 +250,7 @@
             if (selectedSeats.length > 0) {
                 let nums = selectedSeats.map(s => s.num).sort((a, b) => a - b);
                 seatsText.innerText = nums.join(', ');
-                priceText.innerText = (selectedSeats.length * ticketPrice) + " ₺";
+                priceText.innerText = `${formatPara(selectedSeats.length * ticketPrice)} ₺`;
             } else {
                 seatsText.innerText = "Yok";
                 priceText.innerText = "0 ₺";
@@ -256,10 +258,10 @@
         }
 
         function goToPayment() {
-            if(selectedSeats.length === 0) {
+            if (selectedSeats.length === 0) {
                 alert("Lütfen devam etmek için en az bir koltuk seçiniz!");
             } else {
-                const koltukVerisi = JSON.stringify(selectedSeats);
+                const koltukVerisi = encodeURIComponent(JSON.stringify(selectedSeats));
                 window.location.href = `odeme.html?sefer_id=${currentSeferId}&koltuklar=${koltukVerisi}`;
             }
         }
