@@ -83,14 +83,19 @@ app.get('/api/seferler', async (req, res) => {
     }
 });
 
-// 5. KOLTUK BİLGİSİ API
+// 5. KOLTUK VE SEFER DETAY BİLGİSİ API (FİYAT VE PLAKA DAHİL)
 app.get('/api/koltuklar/:seferId', async (req, res) => {
     try {
         const pool = await sql.connect(dbConfig);
 
         const seferRes = await pool.request()
             .input('seferId', sql.Int, req.params.seferId)
-            .query(`SELECT S.*, O.total_koltuk_sayisi FROM Sefer S JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id WHERE S.sefer_id = @seferId`);
+            .query(`
+                SELECT S.*, O.plaka, O.total_koltuk_sayisi 
+                FROM Sefer S 
+                JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id 
+                WHERE S.sefer_id = @seferId
+            `);
 
         const doluRes = await pool.request()
             .input('seferId', sql.Int, req.params.seferId)
@@ -113,7 +118,7 @@ app.get('/api/koltuklar/:seferId', async (req, res) => {
     }
 });
 
-// BİLET SATIN ALMA (ÖDEME) API'Sİ
+// BİLET SATIN ALMA (ÖDEME) API'Sİ - SEFERİN GERÇEK FİYATINI KULLANIR
 app.post('/api/satin-al', async (req, res) => {
     try {
         const { tcNo, ad, soyad, sifre, kartNo, skt, cvc, seferId, koltuklar } = req.body;
@@ -131,9 +136,18 @@ app.post('/api/satin-al', async (req, res) => {
             return res.status(400).json({ success: false, error: 'Girdiğiniz üyelik şifresi hatalı! Lütfen tekrar deneyin.' });
         }
 
+        const seferFiyatRes = await pool.request()
+            .input('sefer_id', sql.Int, parseInt(seferId))
+            .query('SELECT fiyat FROM Sefer WHERE sefer_id = @sefer_id');
+
+        if (seferFiyatRes.recordset.length === 0 || seferFiyatRes.recordset[0].fiyat == null) {
+            return res.status(400).json({ success: false, error: 'Seferin bilet fiyatı bilgisi bulunamadı!' });
+        }
+
+        const biletFiyati = Number(seferFiyatRes.recordset[0].fiyat);
+
         for (let koltuk of koltuklar) {
             let cinsiyet = koltuk.gender === 'female' ? 'K' : 'E';
-            let biletFiyati = 300;
 
             await pool.request()
                 .input('p_tc_no', sql.Char(11), tcNo)
@@ -175,7 +189,6 @@ app.post('/api/login', async (req, res) => {
         const { email, password, loginType } = req.body;
         const pool = await sql.connect(dbConfig);
 
-        // 1. FİRMA YETKİLİSİ GİRİŞİ
         if (loginType === 'firma') {
             if (!email || !email.toLowerCase().endsWith('@biletbul.com')) {
                 return res.status(400).json({
@@ -217,7 +230,6 @@ app.post('/api/login', async (req, res) => {
             }
         }
 
-        // 2. YOLCU GİRİŞİ
         const result = await pool.request()
             .input('email', sql.VarChar(100), email)
             .input('sifre', sql.VarChar(100), password)
@@ -316,21 +328,33 @@ app.get('/api/firma/panel-verileri', firmaYetkilisiZorunlu, async (req, res) => 
 
         const otobusler = await pool.request()
             .input('firmaId', sql.Int, firmaId)
-            .query(`SELECT otobus_id, total_koltuk_sayisi FROM Otobus WHERE ot_firma_id = @firmaId`);
+            .query(`
+                SELECT 
+                    O.otobus_id, 
+                    O.plaka,
+                    O.total_koltuk_sayisi,
+                    COUNT(S.sefer_id) AS sefer_sayisi
+                FROM Otobus O
+                LEFT JOIN Sefer S ON O.otobus_id = S.sefer_otobus_id
+                WHERE O.ot_firma_id = @firmaId
+                GROUP BY O.otobus_id, O.plaka, O.total_koltuk_sayisi
+                ORDER BY O.otobus_id ASC
+            `);
 
         const seferler = await pool.request()
             .input('firmaId', sql.Int, firmaId)
             .query(`
                 SELECT 
                     S.sefer_id, S.sefer_tarihi, S.kalkis_saati, S.varis_saati,
-                    S.kalkis_sehri, S.varis_sehri, S.peron, O.otobus_id, O.total_koltuk_sayisi,
+                    S.kalkis_sehri, S.varis_sehri, S.peron, S.fiyat,
+                    O.otobus_id, O.plaka, O.total_koltuk_sayisi,
                     COUNT(K.bilet_id) AS satilan_koltuk
                 FROM Sefer S
                 INNER JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id
                 LEFT JOIN Koltuk K ON S.sefer_id = K.sefer_id AND K.bilet_id IS NOT NULL
                 WHERE O.ot_firma_id = @firmaId
                 GROUP BY S.sefer_id, S.sefer_tarihi, S.kalkis_saati, S.varis_saati,
-                         S.kalkis_sehri, S.varis_sehri, S.peron, O.otobus_id, O.total_koltuk_sayisi
+                         S.kalkis_sehri, S.varis_sehri, S.peron, S.fiyat, O.otobus_id, O.plaka, O.total_koltuk_sayisi
                 ORDER BY S.sefer_tarihi DESC, S.kalkis_saati ASC
             `);
 
@@ -346,11 +370,103 @@ app.get('/api/firma/panel-verileri', firmaYetkilisiZorunlu, async (req, res) => 
     }
 });
 
-// FİRMA YETKİLİSİ: KENDİ FİRMASINA YENİ SEFER EKLEME
+// FİRMA YETKİLİSİ: YENİ OTOBÜS EKLEME (PLAKA + KAPASİTE)
+app.post('/api/firma/otobus-ekle', firmaYetkilisiZorunlu, async (req, res) => {
+    try {
+        const firmaId = req.session.user.firma_id;
+        const temizPlaka = (req.body.plaka || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        const koltukSayisi = parseInt(req.body.total_koltuk_sayisi);
+
+        if (!temizPlaka || temizPlaka.length < 5) {
+            return res.status(400).json({ success: false, message: "Lütfen geçerli bir otobüs plakası giriniz (Örn: 46 MR 202)!" });
+        }
+
+        if (!koltukSayisi || koltukSayisi < 10 || koltukSayisi > 65) {
+            return res.status(400).json({ success: false, message: "Koltuk sayısı 10 ile 65 arasında olmalıdır!" });
+        }
+
+        const pool = await sql.connect(dbConfig);
+
+        const plakaKontrol = await pool.request()
+            .input('plaka', sql.VarChar(20), temizPlaka)
+            .query(`SELECT otobus_id FROM Otobus WHERE plaka = @plaka`);
+
+        if (plakaKontrol.recordset.length > 0) {
+            return res.status(400).json({ success: false, message: `${temizPlaka} plakalı otobüs sistemde zaten kayıtlı!` });
+        }
+
+        const maxIdRes = await pool.request().query(`SELECT ISNULL(MAX(otobus_id), 100) + 1 AS yeni_id FROM Otobus`);
+        const yeniOtobusId = maxIdRes.recordset[0].yeni_id;
+
+        await pool.request()
+            .input('otobus_id', sql.Int, yeniOtobusId)
+            .input('plaka', sql.VarChar(20), temizPlaka)
+            .input('koltuk', sql.Int, koltukSayisi)
+            .input('firma_id', sql.Int, firmaId)
+            .query(`
+                INSERT INTO Otobus (otobus_id, plaka, total_koltuk_sayisi, ot_firma_id)
+                VALUES (@otobus_id, @plaka, @koltuk, @firma_id)
+            `);
+
+        res.json({ success: true, message: `Otobüs #${yeniOtobusId} (${temizPlaka}) filonuza eklendi!`, otobus_id: yeniOtobusId });
+    } catch (err) {
+        console.error("Otobüs Ekleme Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// FİRMA YETKİLİSİ: OTOBÜS ÇIKARMA (SİLME)
+app.delete('/api/firma/otobus/:otobusId', firmaYetkilisiZorunlu, async (req, res) => {
+    try {
+        const firmaId = req.session.user.firma_id;
+        const otobusId = parseInt(req.params.otobusId);
+        const pool = await sql.connect(dbConfig);
+
+        const sahipKontrol = await pool.request()
+            .input('otobusId', sql.Int, otobusId)
+            .input('firmaId', sql.Int, firmaId)
+            .query(`SELECT otobus_id, plaka FROM Otobus WHERE otobus_id = @otobusId AND ot_firma_id = @firmaId`);
+
+        if (sahipKontrol.recordset.length === 0) {
+            return res.status(403).json({ success: false, message: "Bu otobüs firmanıza ait değil!" });
+        }
+
+        const plaka = sahipKontrol.recordset[0].plaka;
+
+        const seferKontrol = await pool.request()
+            .input('otobusId', sql.Int, otobusId)
+            .query(`SELECT COUNT(*) AS adet FROM Sefer WHERE sefer_otobus_id = @otobusId`);
+
+        if (seferKontrol.recordset[0].adet > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `Otobüs #${otobusId} (${plaka}) üzerine tanımlı ${seferKontrol.recordset[0].adet} adet sefer bulunuyor. Önce ilgili seferleri silmelisiniz!`
+            });
+        }
+
+        await pool.request()
+            .input('otobusId', sql.Int, otobusId)
+            .input('firmaId', sql.Int, firmaId)
+            .query(`DELETE FROM Otobus WHERE otobus_id = @otobusId AND ot_firma_id = @firmaId`);
+
+        res.json({ success: true, message: `Otobüs #${otobusId} (${plaka}) filodan çıkarıldı.` });
+    } catch (err) {
+        console.error("Otobüs Silme Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// FİRMA YETKİLİSİ: KENDİ FİRMASINA YENİ SEFER EKLEME (DİNAMİK FİYAT ZORUNLU)
 app.post('/api/firma/sefer-ekle', firmaYetkilisiZorunlu, async (req, res) => {
     try {
         const firmaId = req.session.user.firma_id;
-        const { sefer_tarihi, kalkis_saati, varis_saati, kalkis_sehri, varis_sehri, peron, otobus_id } = req.body;
+        const { sefer_tarihi, kalkis_saati, varis_saati, kalkis_sehri, varis_sehri, peron, otobus_id, fiyat } = req.body;
+        const parsedFiyat = parseFloat(fiyat);
+
+        if (!parsedFiyat || parsedFiyat <= 0) {
+            return res.status(400).json({ success: false, message: "Lütfen 0'dan büyük geçerli bir bilet fiyatı giriniz!" });
+        }
+
         const pool = await sql.connect(dbConfig);
 
         const otobusKontrol = await pool.request()
@@ -374,14 +490,61 @@ app.post('/api/firma/sefer-ekle', firmaYetkilisiZorunlu, async (req, res) => {
             .input('varis_sehri', sql.VarChar(50), varis_sehri)
             .input('peron', sql.Int, parseInt(peron))
             .input('otobus_id', sql.Int, parseInt(otobus_id))
+            .input('fiyat', sql.Decimal(10, 2), parsedFiyat)
             .query(`
-                INSERT INTO Sefer (sefer_id, sefer_tarihi, kalkis_saati, varis_saati, kalkis_sehri, varis_sehri, peron, sefer_otobus_id)
-                VALUES (@sefer_id, @sefer_tarihi, @kalkis_saati, @varis_saati, @kalkis_sehri, @varis_sehri, @peron, @otobus_id)
+                INSERT INTO Sefer (sefer_id, sefer_tarihi, kalkis_saati, varis_saati, kalkis_sehri, varis_sehri, peron, sefer_otobus_id, fiyat)
+                VALUES (@sefer_id, @sefer_tarihi, @kalkis_saati, @varis_saati, @kalkis_sehri, @varis_sehri, @peron, @otobus_id, @fiyat)
             `);
 
-        res.json({ success: true, message: "Yeni sefer başarıyla eklendi!", sefer_id: yeniSeferId });
+        res.json({ success: true, message: `Sefer #${yeniSeferId} (${parsedFiyat} ₺) başarıyla yayınlandı!`, sefer_id: yeniSeferId });
     } catch (err) {
         console.error("Sefer Ekleme Hatası:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// FİRMA YETKİLİSİ: SEFER ÇIKARMA (SİLME)
+app.delete('/api/firma/sefer/:seferId', firmaYetkilisiZorunlu, async (req, res) => {
+    try {
+        const firmaId = req.session.user.firma_id;
+        const seferId = parseInt(req.params.seferId);
+        const pool = await sql.connect(dbConfig);
+
+        const seferKontrol = await pool.request()
+            .input('seferId', sql.Int, seferId)
+            .input('firmaId', sql.Int, firmaId)
+            .query(`
+                SELECT S.sefer_id 
+                FROM Sefer S
+                INNER JOIN Otobus O ON S.sefer_otobus_id = O.otobus_id
+                WHERE S.sefer_id = @seferId AND O.ot_firma_id = @firmaId
+            `);
+
+        if (seferKontrol.recordset.length === 0) {
+            return res.status(403).json({ success: false, message: "Bu sefer firmanıza ait değil veya bulunamadı!" });
+        }
+
+        const biletKontrol = await pool.request()
+            .input('seferId', sql.Int, seferId)
+            .query(`SELECT COUNT(*) AS adet FROM Bilet WHERE sefer_id = @seferId`);
+
+        if (biletKontrol.recordset[0].adet > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `Sefer #${seferId} için kayıtlı ${biletKontrol.recordset[0].adet} adet bilet bulunduğu için sefer silinemez!`
+            });
+        }
+
+        await pool.request()
+            .input('seferId', sql.Int, seferId)
+            .query(`
+                DELETE FROM Koltuk WHERE sefer_id = @seferId;
+                DELETE FROM Sefer WHERE sefer_id = @seferId;
+            `);
+
+        res.json({ success: true, message: `Sefer #${seferId} başarıyla kaldırıldı.` });
+    } catch (err) {
+        console.error("Sefer Silme Hatası:", err);
         res.status(500).json({ success: false, error: err.message });
     }
 });
