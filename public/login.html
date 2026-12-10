@@ -3,19 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Üye Girişi | BiletBul</title>
+    <title>Üye & Yetkili Girişi | BiletBul</title>
     <style>
         :root {
-            /* Soft Pastel Pembe Vurgu Renkleri */
             --primary-accent: #FFB6C1; 
             --accent-glow: rgba(255, 182, 193, 0.4);
-            
-            /* Başarı/Onay Renkleri (Soft Glow) */
             --success-color: #2ecc71;
             --success-glow: rgba(46, 204, 113, 0.4);
-
             --pure-black: #000000;
-            --card-bg: rgba(20, 20, 20, 0.8);
+            --card-bg: rgba(20, 20, 20, 0.85);
             --border-color: #333333;
             --text-main: #FFFFFF;
             --text-muted: #888888;
@@ -36,15 +32,12 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-
-            /* ARKA PLAN GÖRSELİ */
             background-image: url('uyegirisarkaplan.png'); 
             background-size: cover; 
             background-position: center; 
             background-attachment: fixed; 
         }
 
-        /* HEADER TASARIMI */
         header {
             background: rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(15px);
@@ -102,7 +95,6 @@
         .header-links a:hover { color: var(--text-main); }
         .header-links a:hover::after { width: 100%; }
 
-        /* GİRİŞ SAYFASI ÖZEL YERLEŞİMİ (Ortalanmış) */
         .login-wrapper {
             flex-grow: 1;
             display: flex;
@@ -112,11 +104,10 @@
             position: relative;
         }
 
-        /* CAM EFEKTLİ KART (Giriş Formu) */
         .glass-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
-            padding: 50px 40px;
+            padding: 45px 40px;
             border-radius: 20px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.6);
             backdrop-filter: blur(10px);
@@ -138,9 +129,41 @@
             box-shadow: 0 0 15px var(--primary-accent);
         }
 
+        /* ROL SEÇİM SEKMELERİ */
+        .role-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 28px;
+            gap: 6px;
+        }
+
+        .role-tab {
+            flex: 1;
+            padding: 11px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-tab.active {
+            background: var(--primary-accent);
+            color: var(--pure-black);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
         .glass-card h2 {
             font-size: 26px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             color: var(--text-main);
             text-align: center;
             font-weight: 600;
@@ -149,15 +172,26 @@
         .glass-card p.subtitle {
             text-align: center;
             color: var(--text-muted);
-            margin-bottom: 35px;
-            font-size: 15px;
+            margin-bottom: 28px;
+            font-size: 14px;
         }
 
-        /* INPUT GRUPLARI */
+        .domain-hint {
+            display: none;
+            background: rgba(255, 182, 193, 0.08);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            color: var(--primary-accent);
+            font-size: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
         .input-group {
             display: flex;
             flex-direction: column;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
         .input-group label {
@@ -168,29 +202,33 @@
             letter-spacing: 1px;
         }
 
-        .input-group input {
+        .input-group input, .input-group select {
             background: rgba(0, 0, 0, 0.5);
             border: 1px solid var(--border-color);
-            padding: 16px 20px;
+            padding: 15px 18px;
             border-radius: 10px;
-            font-size: 16px;
+            font-size: 15px;
             color: var(--text-main);
             outline: none;
             transition: all 0.3s ease;
         }
 
-        .input-group input:focus {
+        .input-group select option {
+            background: #141414;
+            color: #fff;
+        }
+
+        .input-group input:focus, .input-group select:focus {
             border-color: var(--primary-accent);
             box-shadow: 0 0 15px rgba(255, 182, 193, 0.2);
             background: rgba(0, 0, 0, 0.8);
         }
 
-        /* GİRİŞ YARDIMCILARI */
         .login-helpers {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             font-size: 14px;
         }
 
@@ -210,11 +248,10 @@
 
         .login-helpers a:hover { color: var(--primary-accent); }
 
-        /* BUTONLAR */
         .btn {
             width: 100%;
-            padding: 18px;
-            font-size: 16px;
+            padding: 16px;
+            font-size: 15px;
             font-weight: bold;
             border-radius: 10px;
             cursor: pointer;
@@ -241,20 +278,20 @@
             color: var(--primary-accent);
             border: 2px solid var(--primary-accent);
             margin-top: 15px;
+            padding: 12px 24px;
         }
 
         .btn-outline:hover {
             background: rgba(255, 182, 193, 0.1);
         }
 
-        /* AYIRICI METİN */
         .divider-text {
             display: flex;
             align-items: center;
             text-align: center;
             color: var(--text-muted);
             font-size: 13px;
-            margin: 30px 0 20px 0;
+            margin: 25px 0 15px 0;
         }
 
         .divider-text::before,
@@ -267,7 +304,7 @@
         .divider-text:not(:empty)::before { margin-right: 15px; }
         .divider-text:not(:empty)::after { margin-left: 15px; }
 
-        /* --- BAŞARI (YÖNLENDİRME) EKRANI --- */
+        /* BAŞARI EKRANI */
         @keyframes popIn {
             from { opacity: 0; transform: scale(0.8) translate(-50%, -50%); }
             to { opacity: 1; transform: scale(1) translate(-50%, -50%); }
@@ -276,7 +313,7 @@
         .success-section {
             background: var(--card-bg);
             border: none; 
-            padding: 80px 50px; 
+            padding: 70px 50px; 
             border-radius: 20px;
             box-shadow: 
                 0 15px 40px rgba(0,0,0,0.6), 
@@ -284,9 +321,9 @@
                 0 2px 15px var(--success-glow);  
             backdrop-filter: blur(12px);
             width: 100%;
-            max-width: 700px; 
+            max-width: 650px; 
             text-align: center;
-            display: none; /* Başlangıçta Gizli */
+            display: none;
             flex-direction: column;
             align-items: center;
             position: fixed; 
@@ -298,8 +335,8 @@
         }
 
         .success-icon {
-            width: 110px; 
-            height: 110px;
+            width: 100px; 
+            height: 100px;
             background: transparent; 
             border: 4px solid var(--success-color); 
             color: var(--success-color);
@@ -307,26 +344,66 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 55px;
-            margin-bottom: 30px;
+            font-size: 50px;
+            margin-bottom: 25px;
             box-shadow: 0 0 30px var(--success-glow); 
         }
 
         .success-section h2 {
-            font-size: 36px; 
+            font-size: 32px; 
             color: var(--text-main);
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             font-weight: 700;
         }
 
         .success-section p {
             color: var(--text-muted);
             font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .success-section p b { color: var(--primary-accent); }
+
+        /* FİRMA YETKİLİSİ KAYIT MODALI */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1200;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #141414;
+            border: 1px solid var(--primary-accent);
+            border-radius: 20px;
+            padding: 35px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .modal-card h3 {
+            color: var(--primary-accent);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .modal-card p {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
             margin-bottom: 20px;
         }
 
-        .success-section p b {
-            color: var(--primary-accent);
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
         }
 
         @keyframes fadeIn {
@@ -344,11 +421,21 @@
             <a href="login.html">Üye Girişi</a>
         </div>
     </header>
+
     <div class="login-wrapper">
-        
         <div class="glass-card" id="loginCard">
-            <h2>Hoş Geldiniz</h2>
-            <p class="subtitle">Biletlerinizi yönetmek için giriş yapın</p>
+            
+            <div class="role-tabs">
+                <button type="button" class="role-tab active" id="tabYolcu" onclick="setLoginType('yolcu')">Yolcu Girişi</button>
+                <button type="button" class="role-tab" id="tabFirma" onclick="setLoginType('firma')">Firma Yetkilisi</button>
+            </div>
+
+            <h2 id="formTitle">Hoş Geldiniz</h2>
+            <p class="subtitle" id="formSubtitle">Biletlerinizi yönetmek için giriş yapın</p>
+
+            <div class="domain-hint" id="domainHint">
+                Kurumsal yetkili girişi için <b>@biletbul.com</b> uzantılı e-posta zorunludur.
+            </div>
             
             <form id="loginForm">
                 <div class="input-group">
@@ -368,58 +455,155 @@
                     <a href="#">Şifremi Unuttum</a>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">Giriş Yap</button>
                 
-                <div class="divider-text">Hesabınız yok mu?</div>
-                
-           <a href="register.html" class="btn btn-outline" style="text-decoration: none; display: block; width: fit-content; margin: 15px auto;">Hemen Üye Ol</a>
+                <div id="yolcuRegisterArea">
+                    <div class="divider-text">Hesabınız yok mu?</div>
+                    <a href="register.html" class="btn btn-outline" style="text-decoration: none; display: block; width: fit-content; margin: 15px auto 0 auto;">Hemen Üye Ol</a>
+                </div>
+
+                <div id="firmaRegisterArea" style="display: none;">
+                    <div class="divider-text">Yeni firma yetkilisi misiniz?</div>
+                    <button type="button" class="btn btn-outline" style="display: block; width: fit-content; margin: 15px auto 0 auto;" onclick="openFirmaModal()">Yetkili Kaydı Oluştur</button>
+                </div>
             </form>
         </div>
 
         <div class="success-section" id="successCard">
             <div class="success-icon">✔</div>
-            <h2>Hoş Geldin! <br> Girişiniz Başarılı.</h2>
-            <p>Gezi rotan hazırsa, hadi <b>BİLETBUL</b>'alım!</p>
-            <p>Lütfen bekleyin, ana sayfaya yönlendiriliyorsunuz...</p>
+            <h2 id="successTitle">Hoş Geldin! <br> Girişiniz Başarılı.</h2>
+            <p id="successSub">Gezi rotan hazırsa, hadi <b>BİLETBUL</b>'alım!</p>
+            <p>Lütfen bekleyin, yönlendiriliyorsunuz...</p>
         </div>
+    </div>
 
+    <!-- FİRMA YETKİLİSİ KAYIT MODALI -->
+    <div class="modal-overlay" id="firmaModal">
+        <div class="modal-card">
+            <h3>Firma Yetkilisi Kaydı</h3>
+            <p>Sadece <b>@biletbul.com</b> uzantılı e-posta ile kayıt açılabilir.</p>
+            <form id="firmaRegisterForm">
+                <div class="input-group" style="margin-bottom: 14px;">
+                    <label>Bağlı Olduğu Firma</label>
+                    <select id="regFirmaId" required>
+                        <option value="1">Doğa Karadeniz Turizm</option>
+                        <option value="2">Yeşil Rize Ekspres</option>
+                        <option value="3">Fırtına Tur</option>
+                        <option value="4">Yıldız Turizm</option>
+                        <option value="5">Yıldırım Turizm</option>
+                        <option value="6" selected>Maraş Turizm</option>
+                        <option value="7">İnce Turizm</option>
+                    </select>
+                </div>
+                <div class="input-group" style="margin-bottom: 14px;">
+                    <label>Ad</label>
+                    <input type="text" id="regAd" placeholder="Adınız" required>
+                </div>
+                <div class="input-group" style="margin-bottom: 14px;">
+                    <label>Soyad</label>
+                    <input type="text" id="regSoyad" placeholder="Soyadınız" required>
+                </div>
+                <div class="input-group" style="margin-bottom: 14px;">
+                    <label>Kurumsal E-Posta (@biletbul.com)</label>
+                    <input type="email" id="regEmail" placeholder="ad.soyad@biletbul.com" required>
+                </div>
+                <div class="input-group" style="margin-bottom: 18px;">
+                    <label>Şifre</label>
+                    <input type="password" id="regSifre" placeholder="••••••••" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="closeFirmaModal()">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary" id="btnFirmaReg">Kaydet</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>
+        let activeLoginType = 'yolcu';
+
+        function setLoginType(type) {
+            activeLoginType = type;
+            const tabYolcu = document.getElementById('tabYolcu');
+            const tabFirma = document.getElementById('tabFirma');
+            const emailInput = document.getElementById('email');
+            const formTitle = document.getElementById('formTitle');
+            const formSubtitle = document.getElementById('formSubtitle');
+            const domainHint = document.getElementById('domainHint');
+            const yolcuReg = document.getElementById('yolcuRegisterArea');
+            const firmaReg = document.getElementById('firmaRegisterArea');
+
+            if (type === 'firma') {
+                tabFirma.classList.add('active');
+                tabYolcu.classList.remove('active');
+                formTitle.innerText = 'Firma Yetkilisi Girişi';
+                formSubtitle.innerText = 'Sefer ve yolcu yönetim paneline erişin';
+                emailInput.placeholder = 'elif.maras@biletbul.com';
+                domainHint.style.display = 'block';
+                yolcuReg.style.display = 'none';
+                firmaReg.style.display = 'block';
+            } else {
+                tabYolcu.classList.add('active');
+                tabFirma.classList.remove('active');
+                formTitle.innerText = 'Hoş Geldiniz';
+                formSubtitle.innerText = 'Biletlerinizi yönetmek için giriş yapın';
+                emailInput.placeholder = 'ornek@mail.com';
+                domainHint.style.display = 'none';
+                yolcuReg.style.display = 'block';
+                firmaReg.style.display = 'none';
+            }
+        }
+
+        function openFirmaModal() {
+            document.getElementById('firmaModal').style.display = 'flex';
+        }
+
+        function closeFirmaModal() {
+            document.getElementById('firmaModal').style.display = 'none';
+        }
+
+        // GİRİŞ İŞLEMİ
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault(); // Sayfanın yenilenmesini durdurur
+            e.preventDefault();
 
-            const email = document.getElementById('email').value;
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
-            const btn = document.querySelector('.btn-primary');
+            const btn = document.getElementById('submitBtn');
 
-            // Butonu yükleniyor durumuna al
+            if (activeLoginType === 'firma' && !email.toLowerCase().endsWith('@biletbul.com')) {
+                alert("Firma yetkilisi girişi için @biletbul.com uzantılı e-posta adresi girmelisiniz!");
+                return;
+            }
+
             btn.innerHTML = "⏳ Kontrol Ediliyor...";
             btn.disabled = true;
 
             try {
-                // Bilgileri server'a gönder
-                const response = await fetch('http://localhost:3000/api/login', {
+                const response = await fetch('/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: email, password: password })
+                    body: JSON.stringify({
+                        email: email,
+                        password: password,
+                        loginType: activeLoginType
+                    })
                 });
 
                 const data = await response.json();
 
                 if (data.success) {
-                    // Formu gizle, asil neon yeşil animasyonu patlat!
                     document.getElementById('loginCard').style.display = 'none';
+                    if (data.rol === 'FIRMA_SAHIBI') {
+                        document.getElementById('successTitle').innerHTML = `Hoş Geldiniz, ${data.user.ad} ${data.user.soy_ad}!`;
+                        document.getElementById('successSub').innerHTML = `<b>${data.user.firma_adi}</b> yönetim paneline aktarılıyorsunuz.`;
+                    }
                     document.getElementById('successCard').style.display = 'flex';
-                    
-                   
-                    setTimeout(() => {
-                        window.location.href = "index.html";
-                    }, 5000);
 
+                    setTimeout(() => {
+                        window.location.href = data.redirect || 'index.html';
+                    }, 2000);
                 } else {
-                    // Şifre veya email hatalıysa
-                    alert(data.message);
+                    alert(data.message || "Giriş başarısız!");
                     btn.innerHTML = "Giriş Yap";
                     btn.disabled = false;
                 }
@@ -427,6 +611,49 @@
                 console.error("Bağlantı hatası:", error);
                 alert("Sunucuya ulaşılamadı. Lütfen Node.js'in çalıştığından emin olun.");
                 btn.innerHTML = "Giriş Yap";
+                btn.disabled = false;
+            }
+        });
+
+        // FİRMA YETKİLİSİ KAYIT İŞLEMİ
+        document.getElementById('firmaRegisterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('regEmail').value.trim();
+            if (!email.toLowerCase().endsWith('@biletbul.com')) {
+                alert("Firma yetkilisi kaydı için @biletbul.com uzantılı kurumsal e-posta zorunludur!");
+                return;
+            }
+
+            const btn = document.getElementById('btnFirmaReg');
+            btn.innerText = "Kaydediliyor...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/firma/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firma_id: document.getElementById('regFirmaId').value,
+                        ad: document.getElementById('regAd').value.trim(),
+                        soyad: document.getElementById('regSoyad').value.trim(),
+                        email: email,
+                        sifre: document.getElementById('regSifre').value
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    closeFirmaModal();
+                    document.getElementById('email').value = email;
+                } else {
+                    alert(data.message || data.error);
+                }
+            } catch (err) {
+                alert("Sunucu hatası oluştu.");
+            } finally {
+                btn.innerText = "Kaydet";
                 btn.disabled = false;
             }
         });

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma Yönetim Paneli | BiletBul</title>
+    <style>
+        :root {
+            --primary-accent: #FFB6C1;
+            --accent-glow: rgba(255, 182, 193, 0.4);
+            --success-color: #2ecc71;
+            --danger-color: #FF6B6B;
+            --pure-black: #000000;
+            --card-bg: rgba(20, 20, 20, 0.88);
+            --border-color: #333333;
+            --text-main: #FFFFFF;
+            --text-muted: #999999;
+        }
+
+        color-scheme: dark;
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--pure-black);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: url('otobusyolculuk.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 18px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--pure-black);
+            text-decoration: none;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            -webkit-text-stroke: 1.5px var(--primary-accent);
+            text-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .firma-badge {
+            background: rgba(255, 182, 193, 0.12);
+            border: 1px solid var(--primary-accent);
+            color: var(--primary-accent);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger-color);
+            color: var(--pure-black);
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 28px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-accent);
+            box-shadow: 0 0 12px var(--primary-accent);
+        }
+
+        .glass-card h2 {
+            font-size: 19px;
+            color: var(--primary-accent);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .stat-box strong {
+            font-size: 24px;
+            color: var(--primary-accent);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .input-group input, .input-group select {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--primary-accent);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary-accent);
+            color: var(--pure-black);
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #FFC0CB;
+            box-shadow: 0 8px 20px var(--accent-glow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        th {
+            color: var(--primary-accent);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover td {
+            background: rgba(255, 182, 193, 0.05);
+        }
+
+        .btn-passengers {
+            background: transparent;
+            color: var(--primary-accent);
+            border: 1px solid var(--primary-accent);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-passengers:hover {
+            background: var(--primary-accent);
+            color: var(--pure-black);
+        }
+
+        /* YOLCU LİSTESİ MODALI */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #141414;
+            border: 1px solid var(--primary-accent);
+            border-radius: 18px;
+            padding: 30px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            color: var(--primary-accent);
+        }
+
+        .close-modal {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 960px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">BiletBul</a>
+        <div class="header-right">
+            <div class="firma-badge" id="firmaHeaderBadge">Yükleniyor...</div>
+            <button class="logout-btn" onclick="cikisYap()">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <div class="dashboard" id="panelContent" style="display: none;">
+        
+        <!-- SOL KOLON: YENİ SEFER EKLE -->
+        <div class="glass-card">
+            <h2>Yeni Sefer Tanımla</h2>
+            <form id="seferEkleForm">
+                <div class="input-group">
+                    <label>Firmanıza Ait Otobüs</label>
+                    <select id="otobusSelect" required></select>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Kalkış Şehri</label>
+                        <input type="text" id="kalkisSehri" placeholder="Örn: Sivas" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Varış Şehri</label>
+                        <input type="text" id="varisSehri" placeholder="Örn: Ankara" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Sefer Tarihi</label>
+                        <input type="date" id="seferTarihi" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Peron No</label>
+                        <input type="number" id="peronNo" min="1" max="50" placeholder="Örn: 4" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Kalkış Saati</label>
+                        <input type="time" id="kalkisSaati" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Varış Saati</label>
+                        <input type="time" id="varisSaati" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="btnSeferEkle">+ Seferi Yayınla</button>
+            </form>
+        </div>
+
+        <!-- SAĞ KOLON: FİRMA SEFERLERİ VE DOLULUK -->
+        <div class="glass-card">
+            <h2 id="seferListTitle">Firmanıza Ait Seferler</h2>
+
+            <div class="stats-bar">
+                <div class="stat-box">
+                    <span>Aktif Otobüs</span>
+                    <strong id="statOtobus">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span>Toplam Sefer</span>
+                    <strong id="statSefer">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span>Satılan Bilet</span>
+                    <strong id="statBilet">0</strong>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sefer No</th>
+                            <th>Güzergah</th>
+                            <th>Tarih</th>
+                            <th>Saat</th>
+                            <th>Otobüs / Doluluk</th>
+                            <th>Peron</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="seferTableBody">
+                        <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- YOLCU LİSTESİ MODALI -->
+    <div class="modal-overlay" id="yolcuModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalBaslik">Sefer Yolcu Listesi</h3>
+                <button class="close-modal" onclick="closeYolcuModal()">Kapat</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Koltuk</th>
+                        <th>PNR</th>
+                        <th>Yolcu Adı Soyadı</th>
+                        <th>Cinsiyet</th>
+                        <th>Telefon</th>
+                    </tr>
+                </thead>
+                <tbody id="yolcuModalBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function formatSaat(val) {
+            if (!val) return '-';
+            const s = String(val);
+            if (s.includes('T')) return s.split('T')[1].substring(0, 5);
+            return s.substring(0, 5);
+        }
+
+        // SAYFA AÇILIR AÇILMAZ YETKİ (AUTHORIZATION) KONTROLÜ
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const authRes = await fetch('/api/me');
+                const authData = await authRes.json();
+
+                if (!authData.loggedIn || authData.user.rol !== 'FIRMA_SAHIBI') {
+                    alert("Bu sayfaya erişim yetkiniz yok! Lütfen firma yetkilisi hesabıyla giriş yapın.");
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                document.getElementById('firmaHeaderBadge').innerText =
+                    `${authData.user.firma_adi} | ${authData.user.ad} ${authData.user.soy_ad}`;
+                document.getElementById('seferListTitle').innerText =
+                    `${authData.user.firma_adi} - Sefer Listesi`;
+                document.getElementById('panelContent').style.display = 'grid';
+
+                await panelVerileriniYukle();
+            } catch (err) {
+                console.error("Yetki kontrol hatası:", err);
+                window.location.href = 'login.html';
+            }
+        });
+
+        async function panelVerileriniYukle() {
+            const res = await fetch('/api/firma/panel-verileri');
+            const data = await res.json();
+
+            if (!data.success) return;
+
+            const otobusSelect = document.getElementById('otobusSelect');
+            otobusSelect.innerHTML = data.otobusler.map(o =>
+                `<option value="${o.otobus_id}">Otobüs #${o.otobus_id} (${o.total_koltuk_sayisi} Koltuk)</option>`
+            ).join('');
+
+            document.getElementById('statOtobus').innerText = data.otobusler.length;
+            document.getElementById('statSefer').innerText = data.seferler.length;
+            const toplamSatilan = data.seferler.reduce((acc, s) => acc + s.satilan_koltuk, 0);
+            document.getElementById('statBilet').innerText = toplamSatilan;
+
+            const tbody = document.getElementById('seferTableBody');
+            if (data.seferler.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Firmanıza ait kayıtlı sefer bulunmuyor.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.seferler.map(s => {
+                const tarih = new Date(s.sefer_tarihi).toLocaleDateString('tr-TR');
+                const saat = `${formatSaat(s.kalkis_saati)} ➔ ${formatSaat(s.varis_saati)}`;
+                return `
+                    <tr>
+                        <td><strong style="color:var(--primary-accent);">#${s.sefer_id}</strong></td>
+                        <td>${s.kalkis_sehri} ➔ ${s.varis_sehri}</td>
+                        <td>${tarih}</td>
+                        <td>${saat}</td>
+                        <td>Otobüs #${s.otobus_id} (${s.satilan_koltuk}/${s.total_koltuk_sayisi})</td>
+                        <td>Peron ${s.peron}</td>
+                        <td>
+                            <button class="btn-passengers" onclick="yolculariGor(${s.sefer_id})">Yolcuları Gör</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // YENİ SEFER EKLEME
+        document.getElementById('seferEkleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSeferEkle');
+            btn.innerText = "Ekleniyor...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/firma/sefer-ekle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        otobus_id: document.getElementById('otobusSelect').value,
+                        kalkis_sehri: document.getElementById('kalkisSehri').value.trim(),
+                        varis_sehri: document.getElementById('varisSehri').value.trim(),
+                        sefer_tarihi: document.getElementById('seferTarihi').value,
+                        peron: document.getElementById('peronNo').value,
+                        kalkis_saati: document.getElementById('kalkisSaati').value,
+                        varis_saati: document.getElementById('varisSaati').value
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    this.reset();
+                    await panelVerileriniYukle();
+                } else {
+                    alert(data.message || data.error);
+                }
+            } catch (err) {
+                alert("Sefer eklenirken sunucu hatası oluştu.");
+            } finally {
+                btn.innerText = "+ Seferi Yayınla";
+                btn.disabled = false;
+            }
+        });
+
+        // SEFER YOLCULARINI GÖRÜNTÜLEME
+        async function yolculariGor(seferId) {
+            const res = await fetch(`/api/firma/sefer/${seferId}/yolcular`);
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.message || "Yolcu listesi alınamadı.");
+                return;
+            }
+
+            document.getElementById('modalBaslik').innerText = `Sefer #${seferId} - Yolcu Listesi`;
+            const tbody = document.getElementById('yolcuModalBody');
+
+            if (data.yolcular.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Bu seferde henüz satılmış bilet bulunmuyor.</td></tr>`;
+            } else {
+                tbody.innerHTML = data.yolcular.map(y => `
+                    <tr>
+                        <td><strong>${y.koltuk_no}</strong></td>
+                        <td style="color:var(--primary-accent);">${y.pnr}</td>
+                        <td>${y.yolcu}</td>
+                        <td>${y.cinsiyet === 'K' ? 'Kadın' : 'Erkek'}</td>
+                        <td>${y.telefon}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('yolcuModal').style.display = 'flex';
+        }
+
+        function closeYolcuModal() {
+            document.getElementById('yolcuModal').style.display = 'none';
+        }
+
+        async function cikisYap() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
