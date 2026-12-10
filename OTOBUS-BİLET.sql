@@ -2,7 +2,7 @@ USE [Otobus-Bilet];
 GO
 
 -- ==========================================
--- 1. TABLO OLUÞTURMA (SCHEMA)
+-- 1. TABLO OLUï¿½TURMA (SCHEMA)
 -- ==========================================
 CREATE TABLE Firma (
     firma_id INT PRIMARY KEY,
@@ -21,8 +21,8 @@ CREATE TABLE Otobus (
 CREATE TABLE Sefer (
     sefer_id INT PRIMARY KEY,
     sefer_tarihi DATE,
-    kalkis_saati TIME(0), -- Saat formatý güncellendi
-    varis_saati TIME(0),  -- Saat formatý güncellendi
+    kalkis_saati TIME(0), -- Saat formatï¿½ gï¿½ncellendi
+    varis_saati TIME(0),  -- Saat formatï¿½ gï¿½ncellendi
     kalkis_sehri VARCHAR(50), 
     varis_sehri VARCHAR(50),  
     peron INT,
@@ -92,20 +92,20 @@ CREATE TABLE Satin_Alir (
 GO
 
 -- ==========================================
--- 2. VERÝ GÝRÝÞLERÝ (DÜZENLÝ VE GRUPLU)
+-- 2. VERï¿½ Gï¿½Rï¿½ï¿½LERï¿½ (Dï¿½ZENLï¿½ VE GRUPLU)
 -- ==========================================
 
 -- FIRMA KAYITLARI
 INSERT INTO Firma (firma_id, firma_adi, firma_tel, firma_e_mail) VALUES 
-(1, 'Doða Karadeniz Turizm', '04642223344', 'iletisim@dogakaradeniz.com'),
-(2, 'Yeþil Rize Ekspres', '04645556677', 'destek@yesilrize.com'),
-(3, 'Fýrtýna Tur', '04648889900', 'info@firtinatur.com'),
-(4, 'Yýldýz Turizm', '04662121010', 'info@Yildiz.com'),
-(5, 'Yýldýrým Turizm', '03462221122', 'iletisim@Yildirim.com'),
-(6, 'Maraþ Turizm', '03441112233', 'info@maras.com'),
-(7, 'Ýnce Turizm', '03125554433', 'info@ince.com');
+(1, 'Doï¿½a Karadeniz Turizm', '04642223344', 'iletisim@dogakaradeniz.com'),
+(2, 'Yeï¿½il Rize Ekspres', '04645556677', 'destek@yesilrize.com'),
+(3, 'Fï¿½rtï¿½na Tur', '04648889900', 'info@firtinatur.com'),
+(4, 'Yï¿½ldï¿½z Turizm', '04662121010', 'info@Yildiz.com'),
+(5, 'Yï¿½ldï¿½rï¿½m Turizm', '03462221122', 'iletisim@Yildirim.com'),
+(6, 'Maraï¿½ Turizm', '03441112233', 'info@maras.com'),
+(7, 'ï¿½nce Turizm', '03125554433', 'info@ince.com');
 
--- OTOBÜS KAYITLARI
+-- OTOBï¿½S KAYITLARI
 INSERT INTO Otobus (otobus_id, total_koltuk_sayisi, ot_firma_id) VALUES 
 (101, 40, 1),
 (102, 30, 2),
@@ -131,32 +131,32 @@ INSERT INTO Sefer (sefer_id, sefer_tarihi, kalkis_saati, varis_saati, kalkis_seh
 
 -- YOLCU KAYITLARI
 INSERT INTO Yolcu (tc_no, ad, soy_ad, cinsiyet, telefon, e_mail, sifre) VALUES 
-('11122233344', 'Ali', 'Çay', 'E', '05321112233', 'ali@email.com', 'sifre123'),
-('55566677788', 'Ayþe', 'Fýndýk', 'K', '05445556677', 'ayse@email.com', 'ayse456'),
+('11122233344', 'Ali', 'ï¿½ay', 'E', '05321112233', 'ali@email.com', 'sifre123'),
+('55566677788', 'Ayï¿½e', 'Fï¿½ndï¿½k', 'K', '05445556677', 'ayse@email.com', 'ayse456'),
 ('99900011122', 'Zeynep', 'Dere', 'K', '05051112299', 'zeynep@email.com', 'zeynep789'),
-('22233344455', 'Murat', 'Yýlmaz', 'E', '05332223344', 'murat@email.com', 'sifre123'),
+('22233344455', 'Murat', 'Yï¿½lmaz', 'E', '05332223344', 'murat@email.com', 'sifre123'),
 ('33344455566', 'Elif', 'Kaya', 'K', '05443334455', 'elif@email.com', 'elif456'),
 ('44455566677', 'Burak', 'Demir', 'E', '05054445566', 'burak@email.com', 'burak789'),
-('55511122233', 'Selin', 'Yýlmaz', 'K', '05331112233', 'selin@email.com', '123'),
+('55511122233', 'Selin', 'Yï¿½lmaz', 'K', '05331112233', 'selin@email.com', '123'),
 ('66622233344', 'Ahmet', 'Kaya', 'E', '05442223344', 'ahmet@email.com', '123'),
 ('77733344455', 'Merve', 'Demir', 'K', '05053334455', 'merve@email.com', '123'),
-('88844455566', 'Can', 'Yýldýz', 'E', '05554445566', 'can@email.com', '123');
+('88844455566', 'Can', 'Yï¿½ldï¿½z', 'E', '05554445566', 'can@email.com', '123');
 
--- KART BÝLGÝLERÝ KAYITLARI
+-- KART Bï¿½LGï¿½LERï¿½ KAYITLARI
 INSERT INTO Kart_Bilgileri (kart_id, kart_no, son_kullanim, cvc) VALUES 
 (201, '1234567812345678', '05/29', '123'),
 (202, '8765432187654321', '12/27', '456'),
 (203, '1111222233334444', '08/30', '999'),
 (204, '5555666677778888', '11/28', '777');
 
--- ÖDEME KAYITLARI
+-- ï¿½DEME KAYITLARI
 INSERT INTO Odeme (odeme_id, odeme_durumu, tutar, kart_id) VALUES 
-(3001, 'Onaylandý', 250.00, 201),
-(3002, 'Onaylandý', 850.00, 202),
-(4001, 'Onaylandý', 300.00, 203),
-(4002, 'Onaylandý', 300.00, 204);
+(3001, 'Onaylandï¿½', 250.00, 201),
+(3002, 'Onaylandï¿½', 850.00, 202),
+(4001, 'Onaylandï¿½', 300.00, 203),
+(4002, 'Onaylandï¿½', 300.00, 204);
 
--- BÝLET KAYITLARI
+-- Bï¿½LET KAYITLARI
 INSERT INTO Bilet (bilet_id, sefer_id, fiyat, satis_tarihi) VALUES 
 (1001, 501, 250.00, '2026-04-10 10:30:00'),
 (1002, 501, 250.00, '2026-04-10 11:15:00'),
@@ -175,7 +175,7 @@ INSERT INTO Bilet (bilet_id, sefer_id, fiyat, satis_tarihi) VALUES
 (6002, 508, 300.00, GETDATE()),
 (6003, 508, 300.00, GETDATE());
 
--- KOLTUK KAYITLARI (Bilet Eþleþmeleri)
+-- KOLTUK KAYITLARI (Bilet Eï¿½leï¿½meleri)
 INSERT INTO Koltuk (sefer_id, koltuk_no, bilet_id) VALUES 
 (501, 1, 1001),
 (501, 2, 1002),
@@ -194,17 +194,17 @@ INSERT INTO Koltuk (sefer_id, koltuk_no, bilet_id) VALUES
 (508, 14, 6002),
 (508, 22, 6003);
 
--- SATIN ALMA ÝLÝÞKÝSÝ 
+-- SATIN ALMA ï¿½Lï¿½ï¿½Kï¿½Sï¿½ 
 INSERT INTO Satin_Alir (tc_no, bilet_id, odeme_id) VALUES 
 ('11122233344', 1001, 3001),
 ('11122233344', 9999, 3001),
 ('55566677788', 1003, 3002),
 ('22233344455', 3001, 4001), -- Murat (Erkek)
-('55566677788', 3002, 4001), -- Ayþe (Kadýn)
-('33344455566', 3004, 4002), -- Elif (Kadýn)
-('55511122233', 5001, 4001), -- Selin (Kadýn)
+('55566677788', 3002, 4001), -- Ayï¿½e (Kadï¿½n)
+('33344455566', 3004, 4002), -- Elif (Kadï¿½n)
+('55511122233', 5001, 4001), -- Selin (Kadï¿½n)
 ('66622233344', 5002, 4001), -- Ahmet (Erkek)
-('77733344455', 5003, 4002); -- Merve (Kadýn)
+('77733344455', 5003, 4002); -- Merve (Kadï¿½n)
 GO
 
 -- ==========================================
@@ -221,9 +221,9 @@ BEGIN
     SET NOCOUNT ON;
     SELECT 
         S.sefer_id AS [Sefer No], 
-        F.firma_adi AS [Firma Adý], 
-        S.kalkis_saati AS [Kalkýþ], 
-        S.varis_saati AS [Varýþ], 
+        F.firma_adi AS [Firma Adï¿½], 
+        S.kalkis_saati AS [Kalkï¿½ï¿½], 
+        S.varis_saati AS [Varï¿½ï¿½], 
         S.peron AS [Peron],
         O.total_koltuk_sayisi AS [Kapasite]
     FROM Sefer S
@@ -235,7 +235,7 @@ BEGIN
 END;
 GO
 
--- Koltuk Güncelleme Trigger
+-- Koltuk Gï¿½ncelleme Trigger
 CREATE TRIGGER KoltukDurumGuncelle
 ON Bilet
 AFTER INSERT
@@ -295,14 +295,14 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 1. YOLCU KONTROLÜ (Eðer sisteme ilk kez giriyorsa kaydet)
+        -- 1. YOLCU KONTROLï¿½ (Eï¿½er sisteme ilk kez giriyorsa kaydet)
         IF NOT EXISTS (SELECT 1 FROM Yolcu WHERE tc_no = @p_tc_no)
         BEGIN
             INSERT INTO Yolcu (tc_no, ad, soy_ad, cinsiyet, telefon, e_mail, sifre)
             VALUES (@p_tc_no, @p_ad, @p_soy_ad, @p_cinsiyet, 'Belirtilmedi', @p_tc_no+'@biletbul.com', '1234');
         END
 
-        -- 2. KART KONTROLÜ (Daha önce yoksa kaydet)
+        -- 2. KART KONTROLï¿½ (Daha ï¿½nce yoksa kaydet)
         DECLARE @v_kart_id INT;
         SELECT @v_kart_id = kart_id FROM Kart_Bilgileri WHERE kart_no = @p_kart_no;
 
@@ -313,23 +313,23 @@ BEGIN
             VALUES (@v_kart_id, @p_kart_no, @p_skt, @p_cvc);
         END
 
-        -- 3. ÖDEMEYÝ AL
+        -- 3. ï¿½DEMEYï¿½ AL
         DECLARE @v_odeme_id INT;
         SELECT @v_odeme_id = ISNULL(MAX(odeme_id), 4000) + 1 FROM Odeme;
         INSERT INTO Odeme (odeme_id, odeme_durumu, tutar, kart_id)
-        VALUES (@v_odeme_id, 'Onaylandý', @p_fiyat, @v_kart_id);
+        VALUES (@v_odeme_id, 'Onaylandï¿½', @p_fiyat, @v_kart_id);
 
-        -- 4. BÝLETÝ KES
+        -- 4. Bï¿½LETï¿½ KES
         DECLARE @v_bilet_id INT;
         SELECT @v_bilet_id = ISNULL(MAX(bilet_id), 7000) + 1 FROM Bilet;
         INSERT INTO Bilet (bilet_id, sefer_id, fiyat, satis_tarihi)
         VALUES (@v_bilet_id, @p_sefer_id, @p_fiyat, GETDATE());
 
-        -- 5. KOLTUÐU REZERVE ET
+        -- 5. KOLTUï¿½U REZERVE ET
         INSERT INTO Koltuk (sefer_id, koltuk_no, bilet_id)
         VALUES (@p_sefer_id, @p_koltuk_no, @v_bilet_id);
 
-        -- 6. SATIN ALMA ÝLÝÞKÝSÝNÝ KUR (Bileti, Yolcuya ve Ödemeye Baðla)
+        -- 6. SATIN ALMA ï¿½Lï¿½ï¿½Kï¿½Sï¿½Nï¿½ KUR (Bileti, Yolcuya ve ï¿½demeye Baï¿½la)
         INSERT INTO Satin_Alir (tc_no, bilet_id, odeme_id)
         VALUES (@p_tc_no, @v_bilet_id, @v_odeme_id);
 
@@ -343,7 +343,7 @@ BEGIN
 END;
 GO
 
--- KULLANICIN ÜYE GÝRÝÞÝ YOKSA HATA MESAJI FIRLATMASI ÝÇÝN ALTER PROCEDURE
+-- KULLANICIN ï¿½YE Gï¿½Rï¿½ï¿½ï¿½ YOKSA HATA MESAJI FIRLATMASI ï¿½ï¿½ï¿½N ALTER PROCEDURE
 USE [Otobus-Bilet];
 GO
 
@@ -363,14 +363,14 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 1. GÜVENLÝK KONTROLÜ (Sadece kayýtlý üyeler bilet alabilir!)
+        -- 1. Gï¿½VENLï¿½K KONTROLï¿½ (Sadece kayï¿½tlï¿½ ï¿½yeler bilet alabilir!)
         IF NOT EXISTS (SELECT 1 FROM Yolcu WHERE tc_no = @p_tc_no)
         BEGIN
-            -- Eðer TC veritabanýnda (Yolcu tablosunda) yoksa, özel bir hata fýrlat ve iþlemi durdur.
-            RAISERROR('Sadece sisteme kayýtlý üyeler bilet alabilir! Lütfen geçerli bir TC Kimlik No giriniz.', 16, 1);
+            -- Eï¿½er TC veritabanï¿½nda (Yolcu tablosunda) yoksa, ï¿½zel bir hata fï¿½rlat ve iï¿½lemi durdur.
+            RAISERROR('Sadece sisteme kayï¿½tlï¿½ ï¿½yeler bilet alabilir! Lï¿½tfen geï¿½erli bir TC Kimlik No giriniz.', 16, 1);
         END
 
-        -- 2. KART KONTROLÜ (Yeni kartla ödeme yapabilirler, kartý sisteme kaydederiz)
+        -- 2. KART KONTROLï¿½ (Yeni kartla ï¿½deme yapabilirler, kartï¿½ sisteme kaydederiz)
         DECLARE @v_kart_id INT;
         SELECT @v_kart_id = kart_id FROM Kart_Bilgileri WHERE kart_no = @p_kart_no;
 
@@ -381,23 +381,23 @@ BEGIN
             VALUES (@v_kart_id, @p_kart_no, @p_skt, @p_cvc);
         END
 
-        -- 3. ÖDEMEYÝ AL
+        -- 3. ï¿½DEMEYï¿½ AL
         DECLARE @v_odeme_id INT;
         SELECT @v_odeme_id = ISNULL(MAX(odeme_id), 4000) + 1 FROM Odeme;
         INSERT INTO Odeme (odeme_id, odeme_durumu, tutar, kart_id)
-        VALUES (@v_odeme_id, 'Onaylandý', @p_fiyat, @v_kart_id);
+        VALUES (@v_odeme_id, 'Onaylandï¿½', @p_fiyat, @v_kart_id);
 
-        -- 4. BÝLETÝ KES
+        -- 4. Bï¿½LETï¿½ KES
         DECLARE @v_bilet_id INT;
         SELECT @v_bilet_id = ISNULL(MAX(bilet_id), 7000) + 1 FROM Bilet;
         INSERT INTO Bilet (bilet_id, sefer_id, fiyat, satis_tarihi)
         VALUES (@v_bilet_id, @p_sefer_id, @p_fiyat, GETDATE());
 
-        -- 5. KOLTUÐU REZERVE ET
+        -- 5. KOLTUï¿½U REZERVE ET
         INSERT INTO Koltuk (sefer_id, koltuk_no, bilet_id)
         VALUES (@p_sefer_id, @p_koltuk_no, @v_bilet_id);
 
-        -- 6. SATIN ALMA ÝLÝÞKÝSÝNÝ KUR
+        -- 6. SATIN ALMA ï¿½Lï¿½ï¿½Kï¿½Sï¿½Nï¿½ KUR
         INSERT INTO Satin_Alir (tc_no, bilet_id, odeme_id)
         VALUES (@p_tc_no, @v_bilet_id, @v_odeme_id);
 
@@ -405,7 +405,7 @@ BEGIN
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION; -- Hata olursa hiçbir þeyi kaydetme, geri al!
+            ROLLBACK TRANSACTION; -- Hata olursa hiï¿½bir ï¿½eyi kaydetme, geri al!
         
         DECLARE @ErrorMsg NVARCHAR(4000) = ERROR_MESSAGE();
         RAISERROR(@ErrorMsg, 16, 1);
@@ -414,7 +414,7 @@ END;
 GO
 
 
---ÝADE KODLARI
+--ï¿½ADE KODLARI
 USE [Otobus-Bilet];
 GO
 
@@ -428,13 +428,13 @@ BEGIN
         DECLARE @v_odeme_id INT;
         SELECT @v_odeme_id = odeme_id FROM Satin_Alir WHERE bilet_id = @p_bilet_id;
 
-        -- 1. Ödemeyi "Ýade Edildi" olarak güncelle ki muhasebe kaydýmýz dursun
-        UPDATE Odeme SET odeme_durumu = 'Ýade Edildi' WHERE odeme_id = @v_odeme_id;
+        -- 1. ï¿½demeyi "ï¿½ade Edildi" olarak gï¿½ncelle ki muhasebe kaydï¿½mï¿½z dursun
+        UPDATE Odeme SET odeme_durumu = 'ï¿½ade Edildi' WHERE odeme_id = @v_odeme_id;
 
-        -- 2. Koltuðu boþa çýkar (Baþka müþteri alabilsin diye)
+        -- 2. Koltuï¿½u boï¿½a ï¿½ï¿½kar (Baï¿½ka mï¿½ï¿½teri alabilsin diye)
         DELETE FROM Koltuk WHERE bilet_id = @p_bilet_id;
 
-        -- 3. Satýn alma iliþkisini kopar ve bileti sil
+        -- 3. Satï¿½n alma iliï¿½kisini kopar ve bileti sil
         DELETE FROM Satin_Alir WHERE bilet_id = @p_bilet_id;
         DELETE FROM Bilet WHERE bilet_id = @p_bilet_id;
 
@@ -448,7 +448,7 @@ BEGIN
 END;
 GO
 
---ÝADE TABLOSU OLUÞMASI ÝÇÝN TRANSACTÝON güncellenmiþ
+--ï¿½ADE TABLOSU OLUï¿½MASI ï¿½ï¿½ï¿½N TRANSACTï¿½ON gï¿½ncellenmiï¿½
 USE [Otobus-Bilet];
 GO
 
@@ -462,26 +462,26 @@ BEGIN
         DECLARE @v_odeme_id INT;
         DECLARE @v_tutar DECIMAL(10,2);
 
-        -- 1. Ýade edilecek biletin ödeme ID'sini ve ödenen tutarý bulalým
+        -- 1. ï¿½ade edilecek biletin ï¿½deme ID'sini ve ï¿½denen tutarï¿½ bulalï¿½m
         SELECT @v_odeme_id = odeme_id FROM Satin_Alir WHERE bilet_id = @p_bilet_id;
         SELECT @v_tutar = tutar FROM Odeme WHERE odeme_id = @v_odeme_id;
 
-        -- 2. ÝADE tablosuna kaydýmýzý ekleyelim (Eksik olan ve tablonun boþ kalmasýna sebep olan kýsým)
+        -- 2. ï¿½ADE tablosuna kaydï¿½mï¿½zï¿½ ekleyelim (Eksik olan ve tablonun boï¿½ kalmasï¿½na sebep olan kï¿½sï¿½m)
         DECLARE @v_iade_id INT;
-        SELECT @v_iade_id = ISNULL(MAX(iade_id), 8000) + 1 FROM Iade; -- ID'yi otomatik artýr
+        SELECT @v_iade_id = ISNULL(MAX(iade_id), 8000) + 1 FROM Iade; -- ID'yi otomatik artï¿½r
 
         INSERT INTO Iade (iade_id, iade_tutari, iade_tarihi, odeme_id)
         VALUES (@v_iade_id, @v_tutar, GETDATE(), @v_odeme_id);
 
-        -- 3. Ödemeyi "Ýade Edildi" olarak güncelle ki muhasebe kaydýmýz dursun
-        UPDATE Odeme SET odeme_durumu = 'Ýade Edildi' WHERE odeme_id = @v_odeme_id;
+        -- 3. ï¿½demeyi "ï¿½ade Edildi" olarak gï¿½ncelle ki muhasebe kaydï¿½mï¿½z dursun
+        UPDATE Odeme SET odeme_durumu = 'ï¿½ade Edildi' WHERE odeme_id = @v_odeme_id;
 
-        -- 4. Koltuðu boþa çýkar (Baþka müþteri alabilsin diye bilet_id'yi NULL yapýyoruz)
-        -- DÝKKAT: Delete yerine Update yapýyoruz ki koltuk numaramýz sistemde fiziksel olarak kalmaya devam etsin, sadece boþalsýn.
+        -- 4. Koltuï¿½u boï¿½a ï¿½ï¿½kar (Baï¿½ka mï¿½ï¿½teri alabilsin diye bilet_id'yi NULL yapï¿½yoruz)
+        -- Dï¿½KKAT: Delete yerine Update yapï¿½yoruz ki koltuk numaramï¿½z sistemde fiziksel olarak kalmaya devam etsin, sadece boï¿½alsï¿½n.
         UPDATE Koltuk SET bilet_id = NULL WHERE bilet_id = @p_bilet_id;
 
-        -- DÝKKAT: Bilet ve Satin_Alir tablolarýndan DELETE yapmýyoruz!
-        -- Bilet sistemde duracak, sadece ödeme durumu "Ýade Edildi" olduðu için iade edildiðini anlayacaðýz.
+        -- Dï¿½KKAT: Bilet ve Satin_Alir tablolarï¿½ndan DELETE yapmï¿½yoruz!
+        -- Bilet sistemde duracak, sadece ï¿½deme durumu "ï¿½ade Edildi" olduï¿½u iï¿½in iade edildiï¿½ini anlayacaï¿½ï¿½z.
 
         COMMIT TRANSACTION;
     END TRY
@@ -495,7 +495,7 @@ GO
 
 
 
---GÜNCEL ÜYELERÝN AD SOYAD TC MAÝL SÝFRE BÝLGÝLERÝ
+--Gï¿½NCEL ï¿½YELERï¿½N AD SOYAD TC MAï¿½L Sï¿½FRE Bï¿½LGï¿½LERï¿½
 USE [Otobus-Bilet];
 GO
 
@@ -504,22 +504,22 @@ SELECT
     soy_ad AS [Soyad], 
     tc_no AS [TC No], 
     e_mail AS [E-Posta], 
-    sifre AS [Þifre]
+    sifre AS [ï¿½ifre]
 FROM Yolcu;
 
 
 
 
 
---ÝADE EDÝLEN BÝLETLER
+--ï¿½ADE EDï¿½LEN Bï¿½LETLER
 SELECT 
-    I.iade_id AS [Ýade Ýþlem No],
-    I.iade_tutari AS [Ýade Tutarý],
-    I.iade_tarihi AS [Ýade Tarihi],
-    Y.ad + ' ' + Y.soy_ad AS [Yolcu Adý Soyadý],
+    I.iade_id AS [ï¿½ade ï¿½ï¿½lem No],
+    I.iade_tutari AS [ï¿½ade Tutarï¿½],
+    I.iade_tarihi AS [ï¿½ade Tarihi],
+    Y.ad + ' ' + Y.soy_ad AS [Yolcu Adï¿½ Soyadï¿½],
     Y.tc_no AS [TC Kimlik],
-    B.bilet_id AS [Ýptal Edilen PNR],
-    O.odeme_durumu AS [Ödeme Son Durum]
+    B.bilet_id AS [ï¿½ptal Edilen PNR],
+    O.odeme_durumu AS [ï¿½deme Son Durum]
 FROM Iade I
 JOIN Odeme O ON I.odeme_id = O.odeme_id
 JOIN Satin_Alir SA ON O.odeme_id = SA.odeme_id
@@ -531,20 +531,20 @@ ORDER BY I.iade_tarihi DESC;
 
 
 
---KÝM HANGÝ BÝLETÝ ALMIÞ SORGUSU
+--Kï¿½M HANGï¿½ Bï¿½LETï¿½ ALMIï¿½ SORGUSU
 USE [Otobus-Bilet];
 GO
 
 SELECT 
     B.bilet_id AS [PNR Kodu],
-    Y.ad + ' ' + Y.soy_ad AS [Yolcu Adý],
+    Y.ad + ' ' + Y.soy_ad AS [Yolcu Adï¿½],
     Y.e_mail AS [E-Posta],
     F.firma_adi AS [Firma],
-    S.kalkis_sehri + ' - ' + S.varis_sehri AS [Güzergah],
+    S.kalkis_sehri + ' - ' + S.varis_sehri AS [Gï¿½zergah],
     S.sefer_tarihi AS [Tarih],
     S.kalkis_saati AS [Saat],
     K.koltuk_no AS [Koltuk No],
-    B.fiyat AS [Ödenen Tutar]
+    B.fiyat AS [ï¿½denen Tutar]
 FROM Bilet B
 INNER JOIN Satin_Alir SA ON B.bilet_id = SA.bilet_id
 INNER JOIN Yolcu Y ON SA.tc_no = Y.tc_no
@@ -557,10 +557,10 @@ ORDER BY B.bilet_id DESC;
 
 
 
---PNR KODLARI VE EÞLEÞTÝKLERÝ E-POSTALAR SORGUSU
+--PNR KODLARI VE Eï¿½LEï¿½Tï¿½KLERï¿½ E-POSTALAR SORGUSU
 USE [Otobus-Bilet];
 GO
-SELECT TOP 5 B.bilet_id AS [BÝLETÝN PNR KODU], Y.e_mail AS [EÞLEÞEN E-POSTA]
+SELECT TOP 5 B.bilet_id AS [Bï¿½LETï¿½N PNR KODU], Y.e_mail AS [Eï¿½LEï¿½EN E-POSTA]
 FROM Bilet B
 JOIN Satin_Alir SA ON B.bilet_id = SA.bilet_id
 JOIN Yolcu Y ON SA.tc_no = Y.tc_no
@@ -570,18 +570,18 @@ ORDER BY B.satis_tarihi DESC;
 
 
 
--- EN SON SATILANDAN ÝLK SATILANA DOÐRU BÝLETLERÝN TEST KODU
+-- EN SON SATILANDAN ï¿½LK SATILANA DOï¿½RU Bï¿½LETLERï¿½N TEST KODU
 USE [Otobus-Bilet];
 GO
 
 SELECT TOP 5
-    Y.ad AS [Yolcu Adý], 
-    Y.soy_ad AS [Soyadý], 
+    Y.ad AS [Yolcu Adï¿½], 
+    Y.soy_ad AS [Soyadï¿½], 
     Y.tc_no AS [TC Kimlik], 
     Y.cinsiyet AS [Cinsiyet],
     K.koltuk_no AS [Koltuk No],
-    O.tutar AS [Ödenen Tutar], 
-    KB.kart_no AS [Kullanýlan Kart]
+    O.tutar AS [ï¿½denen Tutar], 
+    KB.kart_no AS [Kullanï¿½lan Kart]
 FROM Satin_Alir SA
 JOIN Yolcu Y ON SA.tc_no = Y.tc_no
 JOIN Bilet B ON SA.bilet_id = B.bilet_id
@@ -589,5 +589,29 @@ JOIN Koltuk K ON B.bilet_id = K.bilet_id
 JOIN Odeme O ON SA.odeme_id = O.odeme_id
 JOIN Kart_Bilgileri KB ON O.kart_id = KB.kart_id
 ORDER BY B.satis_tarihi DESC;
+
+USE [Otobus-Bilet];
+GO
+
+-- FÄ°RMA YETKÄ°LÄ°SÄ° TABLOSU (@biletbul.com ZORUNLULUÄžU Ä°LE)
+CREATE TABLE Firma_Yetkilisi (
+    yetkili_id INT IDENTITY(1,1) PRIMARY KEY,
+    ad VARCHAR(50) NOT NULL,
+    soy_ad VARCHAR(50) NOT NULL,
+    e_mail VARCHAR(100) UNIQUE NOT NULL,
+    sifre VARCHAR(100) NOT NULL,
+    firma_id INT NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'FIRMA_SAHIBI',
+    CONSTRAINT FK_FirmaYetkilisi_Firma FOREIGN KEY (firma_id) REFERENCES Firma(firma_id),
+    CONSTRAINT CK_FirmaYetkilisi_Email CHECK (e_mail LIKE '%_@biletbul.com')
+);
+GO
+
+-- Ã–RNEK FÄ°RMA YETKÄ°LÄ°LERÄ°
+INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id) VALUES
+('Elif', 'MaraÅŸ', 'elif.maras@biletbul.com', 'maras123', 6),
+('Hidayet', 'TakcÄ±', 'hidayet.takci@biletbul.com', 'hidayet123', 7),
+('Ahmet', 'Karadeniz', 'ahmet.karadeniz@biletbul.com', 'doga123', 1);
+GO
 
 
