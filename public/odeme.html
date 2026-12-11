@@ -6,14 +6,11 @@
     <title>Güvenli Ödeme | BiletBul</title>
     <style>
         :root {
-            /* Soft Pastel Pembe Vurgu Renkleri */
             --primary-accent: #FFB6C1; 
             --accent-glow: rgba(255, 182, 193, 0.4);
-            
-            /* Başarı/Onay Renkleri */
             --success-color: #2ecc71;
             --success-glow: rgba(46, 204, 113, 0.4);
-
+            --danger-color: #ff6b6b;
             --pure-black: #000000;
             --card-bg: rgba(20, 20, 20, 0.85); 
             --border-color: #333333;
@@ -36,15 +33,12 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-
-            /* ARKA PLAN GÖRSELİ */
             background-image: url('odemegorsel.png'); 
             background-size: cover; 
             background-position: center; 
             background-attachment: fixed; 
         }
 
-        /* HEADER TASARIMI */
         header {
             background: rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(15px);
@@ -126,7 +120,6 @@
             letter-spacing: 1px;
         }
 
-        /* FORM ALANLARI */
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -177,7 +170,7 @@
             box-shadow: 0 15px 35px rgba(0,0,0,0.6);
             backdrop-filter: blur(12px);
             width: 100%;
-            max-width: 380px;
+            max-width: 400px;
             position: sticky;
             top: 100px;
             animation: fadeIn 0.5s ease-out;
@@ -200,12 +193,98 @@
 
         .summary-detail span { color: var(--text-main); font-weight: bold; text-align: right; }
 
+        /* KUPON ALANI */
+        .coupon-box {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            margin: 18px 0;
+        }
+
+        .coupon-box label {
+            display: block;
+            font-size: 11px;
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .coupon-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .coupon-row input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+
+        .coupon-row input:focus {
+            border-color: var(--primary-accent);
+        }
+
+        .coupon-btn {
+            background: transparent;
+            border: 1.5px solid var(--primary-accent);
+            color: var(--primary-accent);
+            padding: 0 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-transform: uppercase;
+        }
+
+        .coupon-btn:hover {
+            background: var(--primary-accent);
+            color: var(--pure-black);
+        }
+
+        .coupon-btn.remove {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .coupon-btn.remove:hover {
+            background: var(--danger-color);
+            color: #fff;
+        }
+
+        .coupon-feedback {
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .coupon-feedback.ok {
+            display: block;
+            color: var(--success-color);
+        }
+
+        .coupon-feedback.err {
+            display: block;
+            color: var(--danger-color);
+        }
+
         .total-price {
             font-size: 32px;
             color: var(--text-main);
             font-weight: 900;
             text-align: right;
-            margin: 30px 0;
+            margin: 25px 0;
         }
 
         .pay-btn {
@@ -250,7 +329,7 @@
             gap: 5px;
         }
 
-        /* --- BAŞARI EKRANI (Ödeme Sonrası) --- */
+        /* BAŞARI EKRANI */
         .success-section {
             background: var(--card-bg);
             border: 1px solid var(--success-color);
@@ -329,7 +408,6 @@
             to { opacity: 1; transform: scale(1); }
         }
 
-        /* MOBİL UYUM */
         @media (max-width: 900px) {
             .form-grid { grid-template-columns: 1fr; }
             .input-group.full-width { grid-column: span 1; }
@@ -402,10 +480,23 @@
             <div class="summary-detail">Tarih / Saat: <span id="ozetTarihSaat">Yükleniyor...</span></div>
             <div class="summary-detail">Koltuk(lar): <span id="ozetKoltuklar">-</span></div>
             <div class="summary-detail">Birim Fiyat: <span id="ozetBirimFiyat">Yükleniyor...</span></div>
+
+            <!-- KUPON KODU UYGULAMA KUTUSU -->
+            <div class="coupon-box">
+                <label for="kuponInput">🎟️ İndirim Kuponu</label>
+                <div class="coupon-row">
+                    <input type="text" id="kuponInput" placeholder="Örn: HOSGELDIN50" autocomplete="off">
+                    <button type="button" class="coupon-btn" id="kuponBtn" onclick="kuponIslemi()">Uygula</button>
+                </div>
+                <div class="coupon-feedback" id="kuponFeedback"></div>
+            </div>
             
-            <div style="border-top: 1px solid var(--border-color); margin: 20px 0;"></div>
+            <div style="border-top: 1px solid var(--border-color); margin: 18px 0;"></div>
             
             <div class="summary-detail">Bilet Tutarı: <span id="ozetBiletTutari">Yükleniyor...</span></div>
+            <div class="summary-detail" id="kuponIndirimSatiri" style="display: none;">
+                Kupon İndirimi: <span id="ozetKuponIndirimi" style="color: var(--success-color);">-0,00 ₺</span>
+            </div>
             <div class="summary-detail">Hizmet Bedeli: <span>0,00 ₺</span></div>
             
             <div class="total-price" id="ozetToplam">Yükleniyor...</div>
@@ -439,12 +530,27 @@
         
         let secilenKoltuklar = [];
         let biletFiyati = 0;
+        let uygulananKupon = null; // { kupon_kodu, indirim_tutari, yeni_toplam }
 
         function formatPara(tutar) {
             return Number(tutar).toLocaleString('tr-TR', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+        }
+
+        function ozetFiyatlariGuncelle() {
+            const brutToplam = secilenKoltuklar.length * biletFiyati;
+            document.getElementById('ozetBiletTutari').innerText = `${formatPara(brutToplam)} ₺`;
+
+            if (uygulananKupon) {
+                document.getElementById('kuponIndirimSatiri').style.display = 'flex';
+                document.getElementById('ozetKuponIndirimi').innerText = `-${formatPara(uygulananKupon.indirim_tutari)} ₺`;
+                document.getElementById('ozetToplam').innerText = `${formatPara(uygulananKupon.yeni_toplam)} ₺`;
+            } else {
+                document.getElementById('kuponIndirimSatiri').style.display = 'none';
+                document.getElementById('ozetToplam').innerText = `${formatPara(brutToplam)} ₺`;
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -454,13 +560,11 @@
                 let koltukMetni = secilenKoltuklar.map(k => `${k.num} (${k.gender === 'female' ? 'Kadın' : 'Erkek'})`).join(', ');
                 document.getElementById('ozetKoltuklar').innerText = koltukMetni;
 
-                // Server'dan Sefer Bilgisini ve Dinamik Fiyatı Çek
                 fetch(`/api/koltuklar/${seferId}`)
                     .then(res => res.json())
                     .then(data => {
                         if (data.sefer) {
                             biletFiyati = Number(data.sefer.fiyat) || 0;
-                            const toplamTutar = secilenKoltuklar.length * biletFiyati;
 
                             document.getElementById('ozetGuzergah').innerText = `${data.sefer.kalkis_sehri} ➔ ${data.sefer.varis_sehri}`;
                             
@@ -471,8 +575,8 @@
                             
                             document.getElementById('ozetTarihSaat').innerText = `${tarih} - ${saat}`;
                             document.getElementById('ozetBirimFiyat').innerText = `${formatPara(biletFiyati)} ₺`;
-                            document.getElementById('ozetBiletTutari').innerText = `${formatPara(toplamTutar)} ₺`;
-                            document.getElementById('ozetToplam').innerText = `${formatPara(toplamTutar)} ₺`;
+                            
+                            ozetFiyatlariGuncelle();
 
                             if (biletFiyati > 0) {
                                 document.getElementById('payBtn').disabled = false;
@@ -487,10 +591,74 @@
             }
         });
 
+        // KUPON UYGULAMA / KALDIRMA İŞLEMİ
+        async function kuponIslemi() {
+            const input = document.getElementById('kuponInput');
+            const btn = document.getElementById('kuponBtn');
+            const feedback = document.getElementById('kuponFeedback');
+
+            // Eğer zaten kupon uygulanmışsa kaldır
+            if (uygulananKupon) {
+                uygulananKupon = null;
+                input.value = '';
+                input.disabled = false;
+                btn.innerText = 'Uygula';
+                btn.classList.remove('remove');
+                feedback.className = 'coupon-feedback';
+                feedback.innerText = '';
+                ozetFiyatlariGuncelle();
+                return;
+            }
+
+            const kod = input.value.trim().toUpperCase();
+            if (!kod) {
+                feedback.className = 'coupon-feedback err';
+                feedback.innerText = 'Lütfen bir kupon kodu giriniz.';
+                return;
+            }
+
+            const brutToplam = secilenKoltuklar.length * biletFiyati;
+            btn.disabled = true;
+            btn.innerText = '...';
+
+            try {
+                const res = await fetch('/api/kupon-dogrula', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        kuponKodu: kod,
+                        toplamTutar: brutToplam,
+                        koltukSayisi: secilenKoltuklar.length
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    uygulananKupon = data;
+                    input.value = data.kupon_kodu;
+                    input.disabled = true;
+                    btn.innerText = 'Kaldır';
+                    btn.classList.add('remove');
+                    feedback.className = 'coupon-feedback ok';
+                    feedback.innerText = `✔ ${data.kupon_kodu} uygulandı! (${data.aciklama || formatPara(data.indirim_tutari) + ' ₺ indirim'})`;
+                    ozetFiyatlariGuncelle();
+                } else {
+                    feedback.className = 'coupon-feedback err';
+                    feedback.innerText = `✖ ${data.message}`;
+                }
+            } catch (err) {
+                feedback.className = 'coupon-feedback err';
+                feedback.innerText = 'Kupon doğrulanırken sunucu hatası oluştu.';
+            } finally {
+                btn.disabled = false;
+                if (!uygulananKupon) btn.innerText = 'Uygula';
+            }
+        }
+
         const cardNumberInput = document.getElementById('cardNumber');
         const cardExpiryInput = document.getElementById('cardExpiry');
 
-        // Kart Numarası Formatlama
         cardNumberInput.addEventListener('input', function(e) {
             let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
             let formattedValue = '';
@@ -501,14 +669,13 @@
             e.target.value = formattedValue;
         });
 
-        // Son Kullanma Tarihi Formatlama
         cardExpiryInput.addEventListener('input', function(e) {
             let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
             if (value.length > 2) value = value.substring(0, 2) + '/' + value.substring(2, 4);
             e.target.value = value;
         });
 
-        // Form Gönderimi ve GERÇEK Veritabanı Kaydı
+        // FORM GÖNDERİMİ VE VERİTABANI KAYDI
         document.getElementById('paymentForm').addEventListener('submit', async function(e) {
             e.preventDefault(); 
             
@@ -521,7 +688,8 @@
                 skt: document.getElementById('cardExpiry').value,
                 cvc: document.getElementById('cardCVC').value,
                 seferId: seferId,
-                koltuklar: secilenKoltuklar
+                koltuklar: secilenKoltuklar,
+                kuponKodu: uygulananKupon ? uygulananKupon.kupon_kodu : null
             };
 
             const btn = document.getElementById('payBtn');
