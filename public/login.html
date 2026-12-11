@@ -10,23 +10,23 @@
             --accent-glow: rgba(255, 182, 193, 0.4);
             --success-color: #2ecc71;
             --success-glow: rgba(46, 204, 113, 0.4);
+            --danger-color: #ff6b6b;
             --pure-black: #000000;
             --card-bg: rgba(20, 20, 20, 0.85);
             --border-color: #333333;
             --text-main: #FFFFFF;
             --text-muted: #888888;
+            color-scheme: dark;
         }
-
-        color-scheme: dark;
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--pure-black);
             color: var(--text-main);
             min-height: 100vh;
@@ -36,6 +36,10 @@
             background-size: cover; 
             background-position: center; 
             background-attachment: fixed; 
+        }
+
+        input, select, button {
+            font-family: inherit;
         }
 
         header {
@@ -53,6 +57,7 @@
         }
 
         .logo {
+            font-family: 'Times New Roman', Times, serif !important;
             font-size: 32px;
             font-weight: 900;
             color: var(--pure-black);
@@ -202,7 +207,7 @@
             letter-spacing: 1px;
         }
 
-        .input-group input, .input-group select {
+        .input-group input {
             background: rgba(0, 0, 0, 0.5);
             border: 1px solid var(--border-color);
             padding: 15px 18px;
@@ -213,12 +218,7 @@
             transition: all 0.3s ease;
         }
 
-        .input-group select option {
-            background: #141414;
-            color: #fff;
-        }
-
-        .input-group input:focus, .input-group select:focus {
+        .input-group input:focus {
             border-color: var(--primary-accent);
             box-shadow: 0 0 15px rgba(255, 182, 193, 0.2);
             background: rgba(0, 0, 0, 0.8);
@@ -238,15 +238,27 @@
             gap: 10px;
             color: var(--text-muted);
             cursor: pointer;
+            user-select: none;
         }
 
-        .login-helpers a {
+        .login-helpers label:hover {
+            color: var(--text-main);
+        }
+
+        .forgot-link {
+            background: none;
+            border: none;
             color: var(--text-muted);
-            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
             transition: color 0.3s;
+            padding: 0;
         }
 
-        .login-helpers a:hover { color: var(--primary-accent); }
+        .forgot-link:hover {
+            color: var(--primary-accent);
+            text-decoration: underline;
+        }
 
         .btn {
             width: 100%;
@@ -273,6 +285,17 @@
             box-shadow: 0 10px 25px var(--accent-glow);
         }
 
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-accent);
+            color: var(--text-main);
+        }
+
         .btn-outline {
             background: transparent;
             color: var(--primary-accent);
@@ -282,7 +305,7 @@
         }
 
         .btn-outline:hover {
-            background: rgba(255, 182, 193, 0.1);
+            background: rgba(255, 182, 193, 0.12);
         }
 
         .divider-text {
@@ -303,6 +326,148 @@
 
         .divider-text:not(:empty)::before { margin-right: 15px; }
         .divider-text:not(:empty)::after { margin-left: 15px; }
+
+        /* ŞİFREMİ UNUTTUM MODALI */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 900;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: rgba(18, 18, 18, 0.96);
+            border: 1px solid var(--primary-accent);
+            border-radius: 20px;
+            padding: 36px 34px;
+            width: 100%;
+            max-width: 455px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px var(--accent-glow);
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 26px;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--primary-accent);
+        }
+
+        .step-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .step-pill {
+            flex: 1;
+            text-align: center;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .step-pill.active {
+            background: rgba(255, 182, 193, 0.16);
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+        }
+
+        .modal-card h3 {
+            font-size: 22px;
+            color: var(--primary-accent);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .modal-card p.modal-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+
+        .modal-feedback {
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .modal-feedback.err {
+            display: block;
+            background: rgba(255, 107, 107, 0.12);
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .modal-feedback.ok {
+            display: block;
+            background: rgba(46, 204, 113, 0.12);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .demo-mail-box {
+            background: rgba(255, 182, 193, 0.08);
+            border: 1px dashed var(--primary-accent);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            text-align: center;
+            font-size: 12.5px;
+            color: #f3dfe4;
+            line-height: 1.5;
+        }
+
+        .demo-code-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 14px;
+            border-radius: 6px;
+            background: var(--primary-accent);
+            color: var(--pure-black);
+            font-weight: 900;
+            font-size: 16px;
+            letter-spacing: 3px;
+            cursor: pointer;
+        }
+
+        .modal-btn-row {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 10px;
+        }
 
         /* BAŞARI EKRANI */
         @keyframes popIn {
@@ -364,48 +529,6 @@
 
         .success-section p b { color: var(--primary-accent); }
 
-        /* FİRMA YETKİLİSİ KAYIT MODALI */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(6px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1200;
-            padding: 20px;
-        }
-
-        .modal-card {
-            background: #141414;
-            border: 1px solid var(--primary-accent);
-            border-radius: 20px;
-            padding: 35px;
-            width: 100%;
-            max-width: 460px;
-            box-shadow: 0 0 35px var(--accent-glow);
-        }
-
-        .modal-card h3 {
-            color: var(--primary-accent);
-            margin-bottom: 8px;
-            text-align: center;
-        }
-
-        .modal-card p {
-            color: var(--text-muted);
-            font-size: 13px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 10px;
-        }
-
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -418,7 +541,7 @@
         <a href="index.html" class="logo">BiletBul</a>
         <div class="header-links">
             <a href="sorgula.html">Seyahat Sorgula</a>
-            <a href="login.html">Üye Girişi</a>
+            <a href="login.html">Giriş Yap</a>
         </div>
     </header>
 
@@ -449,10 +572,10 @@
                 </div>
 
                 <div class="login-helpers">
-                    <label>
-                        <input type="checkbox" name="remember" style="width:16px; height:16px; accent-color: var(--primary-accent);"> Beni Hatırla
+                    <label for="rememberMe">
+                        <input type="checkbox" id="rememberMe" name="remember" style="width:16px; height:16px; accent-color: var(--primary-accent);"> Beni Hatırla
                     </label>
-                    <a href="#">Şifremi Unuttum</a>
+                    <button type="button" class="forgot-link" onclick="openForgotModal()">Şifremi Unuttum</button>
                 </div>
 
                 <button type="submit" class="btn btn-primary" id="submitBtn">Giriş Yap</button>
@@ -462,9 +585,14 @@
                     <a href="register.html" class="btn btn-outline" style="text-decoration: none; display: block; width: fit-content; margin: 15px auto 0 auto;">Hemen Üye Ol</a>
                 </div>
 
-                <div id="firmaRegisterArea" style="display: none;">
-                    <div class="divider-text">Yeni firma yetkilisi misiniz?</div>
-                    <button type="button" class="btn btn-outline" style="display: block; width: fit-content; margin: 15px auto 0 auto;" onclick="openFirmaModal()">Yetkili Kaydı Oluştur</button>
+                <div id="firmaAdminArea" style="display: none;">
+                    <div class="divider-text">Platform yönetimi için</div>
+                    <button type="button" class="btn btn-outline" style="display: block; width: fit-content; margin: 15px auto 0 auto;" onclick="setLoginType('admin')">🛡 Sistem Yöneticisi Giriş</button>
+                </div>
+
+                <div id="adminBackArea" style="display: none;">
+                    <div class="divider-text">Yetkili veya yolcu musunuz?</div>
+                    <button type="button" class="btn btn-outline" style="display: block; width: fit-content; margin: 15px auto 0 auto;" onclick="setLoginType('firma')">← Firma Yetkilisi Girişine Dön</button>
                 </div>
             </form>
         </div>
@@ -477,43 +605,81 @@
         </div>
     </div>
 
-    <!-- FİRMA YETKİLİSİ KAYIT MODALI -->
-    <div class="modal-overlay" id="firmaModal">
+    <!-- İKİ AŞAMALI ŞİFREMİ UNUTTUM MODALI -->
+    <div class="modal-overlay" id="forgotModal" onclick="if(event.target === this) closeForgotModal()">
         <div class="modal-card">
-            <h3>Firma Yetkilisi Kaydı</h3>
-            <p>Sadece <b>@biletbul.com</b> uzantılı e-posta ile kayıt açılabilir.</p>
-            <form id="firmaRegisterForm">
-                <div class="input-group" style="margin-bottom: 14px;">
-                    <label>Bağlı Olduğu Firma</label>
-                    <select id="regFirmaId" required>
-                        <option value="1">Doğa Karadeniz Turizm</option>
-                        <option value="2">Yeşil Rize Ekspres</option>
-                        <option value="3">Fırtına Tur</option>
-                        <option value="4">Yıldız Turizm</option>
-                        <option value="5">Yıldırım Turizm</option>
-                        <option value="6" selected>Maraş Turizm</option>
-                        <option value="7">İnce Turizm</option>
-                    </select>
+            <button type="button" class="modal-close" onclick="closeForgotModal()">&times;</button>
+
+            <div class="step-pills">
+                <div class="step-pill active" id="pillStep1">1. Kimlik Teyidi</div>
+                <div class="step-pill" id="pillStep2">2. Kod & Yeni Şifre</div>
+            </div>
+
+            <h3>Şifre Yenileme</h3>
+            <p class="modal-sub" id="forgotSubtitle">Hesap sahipliğinizi doğrulamak için kayıtlı bilgilerinizi giriniz.</p>
+
+            <div class="modal-feedback" id="forgotFeedback"></div>
+
+            <!-- 1. ADIM: KİMLİK BİLGİLERİ DOĞRULAMA -->
+            <form id="forgotStep1Form">
+                <div class="input-group" style="margin-bottom: 16px;">
+                    <label for="forgotEmail">Kayıtlı E-Posta Adresi</label>
+                    <input type="email" id="forgotEmail" placeholder="ornek@mail.com" oninput="updateForgotFieldsByEmail()" required>
                 </div>
-                <div class="input-group" style="margin-bottom: 14px;">
-                    <label>Ad</label>
-                    <input type="text" id="regAd" placeholder="Adınız" required>
+
+                <!-- Yolcu Doğrulama Alanları -->
+                <div id="yolcuVerifyFields">
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <label for="forgotTc">TC Kimlik No (11 Hane)</label>
+                        <input type="text" id="forgotTc" maxlength="11" placeholder="12345678901" required>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 20px;">
+                        <label for="forgotTel">Kayıtlı Telefon Numarası</label>
+                        <input type="text" id="forgotTel" placeholder="05550000000" required>
+                    </div>
                 </div>
-                <div class="input-group" style="margin-bottom: 14px;">
-                    <label>Soyad</label>
-                    <input type="text" id="regSoyad" placeholder="Soyadınız" required>
+
+                <!-- Firma Yetkilisi Doğrulama Alanları (@biletbul.com yazılınca otomatik açılır) -->
+                <div id="firmaVerifyFields" style="display: none;">
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <label for="forgotAdSoyad">Yetkili Ad Soyad</label>
+                        <input type="text" id="forgotAdSoyad" placeholder="Örn: Can Yılmaz">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 20px;">
+                        <label for="forgotFirmaAdi">Bağlı Olduğu Firma Adı</label>
+                        <input type="text" id="forgotFirmaAdi" placeholder="Örn: Kamil Koç">
+                    </div>
                 </div>
-                <div class="input-group" style="margin-bottom: 14px;">
-                    <label>Kurumsal E-Posta (@biletbul.com)</label>
-                    <input type="email" id="regEmail" placeholder="ad.soyad@biletbul.com" required>
+
+                <button type="submit" class="btn btn-primary" id="verifyBtn">Bilgileri Doğrula & Kod Gönder</button>
+            </form>
+
+            <!-- 2. ADIM: E-POSTA DOĞRULAMA KODU & YENİ ŞİFRE -->
+            <form id="forgotStep2Form" style="display: none;">
+                <div class="demo-mail-box" id="demoMailBox">
+                    E-posta adresinize 6 haneli doğrulama kodu gönderildi.<br>
+                    <span style="color: var(--text-muted); font-size: 11.5px;">(Simülasyon Kodu — tıklayarak doldurabilirsiniz):</span><br>
+                    <span class="demo-code-badge" id="demoCodeText" onclick="document.getElementById('forgotCode').value = this.innerText">000000</span>
                 </div>
-                <div class="input-group" style="margin-bottom: 18px;">
-                    <label>Şifre</label>
-                    <input type="password" id="regSifre" placeholder="••••••••" required>
+
+                <div class="input-group" style="margin-bottom: 16px;">
+                    <label for="forgotCode">6 Haneli Doğrulama Kodu</label>
+                    <input type="text" id="forgotCode" maxlength="6" placeholder="123456" style="letter-spacing: 4px; font-weight: 700; text-align: center;" required>
                 </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn btn-outline" style="margin-top:0;" onclick="closeFirmaModal()">Vazgeç</button>
-                    <button type="submit" class="btn btn-primary" id="btnFirmaReg">Kaydet</button>
+
+                <div class="input-group" style="margin-bottom: 16px;">
+                    <label for="forgotNewPass">Yeni Şifre</label>
+                    <input type="password" id="forgotNewPass" placeholder="En az 4 karakter" minlength="4" required>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label for="forgotNewPassConfirm">Yeni Şifre (Tekrar)</label>
+                    <input type="password" id="forgotNewPassConfirm" placeholder="Yeni şifrenizi tekrar girin" minlength="4" required>
+                </div>
+
+                <div class="modal-btn-row">
+                    <button type="button" class="btn btn-secondary" onclick="backToForgotStep1()">← Geri</button>
+                    <button type="submit" class="btn btn-primary" id="resetSaveBtn">Şifreyi Güncelle</button>
                 </div>
             </form>
         </div>
@@ -521,6 +687,29 @@
 
     <script>
         let activeLoginType = 'yolcu';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const lastRole = localStorage.getItem('biletbul_last_role');
+            if (lastRole && ['yolcu', 'firma', 'admin'].includes(lastRole)) {
+                setLoginType(lastRole);
+            } else {
+                applyRememberedEmail('yolcu');
+            }
+        });
+
+        function applyRememberedEmail(role) {
+            const savedEmail = localStorage.getItem(`biletbul_remember_${role}`);
+            const emailInput = document.getElementById('email');
+            const rememberCheck = document.getElementById('rememberMe');
+
+            if (savedEmail) {
+                emailInput.value = savedEmail;
+                rememberCheck.checked = true;
+            } else {
+                emailInput.value = '';
+                rememberCheck.checked = false;
+            }
+        }
 
         function setLoginType(type) {
             activeLoginType = type;
@@ -531,17 +720,31 @@
             const formSubtitle = document.getElementById('formSubtitle');
             const domainHint = document.getElementById('domainHint');
             const yolcuReg = document.getElementById('yolcuRegisterArea');
-            const firmaReg = document.getElementById('firmaRegisterArea');
+            const firmaAdmin = document.getElementById('firmaAdminArea');
+            const adminBack = document.getElementById('adminBackArea');
 
-            if (type === 'firma') {
+            if (type === 'admin') {
+                tabFirma.classList.remove('active');
+                tabYolcu.classList.remove('active');
+                formTitle.innerText = 'Sistem Yöneticisi Girişi';
+                formSubtitle.innerText = 'Firma, üye ve kupon yönetim paneline erişin';
+                emailInput.placeholder = 'admin@biletbul.com';
+                domainHint.innerHTML = 'Sadece yetkili <b>Sistem Yöneticisi</b> hesapları erişebilir.';
+                domainHint.style.display = 'block';
+                yolcuReg.style.display = 'none';
+                firmaAdmin.style.display = 'none';
+                adminBack.style.display = 'block';
+            } else if (type === 'firma') {
                 tabFirma.classList.add('active');
                 tabYolcu.classList.remove('active');
                 formTitle.innerText = 'Firma Yetkilisi Girişi';
                 formSubtitle.innerText = 'Sefer ve yolcu yönetim paneline erişin';
-                emailInput.placeholder = 'elif.maras@biletbul.com';
+                emailInput.placeholder = 'ornek@biletbul.com';
+                domainHint.innerHTML = 'Kurumsal yetkili girişi için <b>@biletbul.com</b> uzantılı e-posta zorunludur.';
                 domainHint.style.display = 'block';
                 yolcuReg.style.display = 'none';
-                firmaReg.style.display = 'block';
+                firmaAdmin.style.display = 'block';
+                adminBack.style.display = 'none';
             } else {
                 tabYolcu.classList.add('active');
                 tabFirma.classList.remove('active');
@@ -550,17 +753,165 @@
                 emailInput.placeholder = 'ornek@mail.com';
                 domainHint.style.display = 'none';
                 yolcuReg.style.display = 'block';
-                firmaReg.style.display = 'none';
+                firmaAdmin.style.display = 'none';
+                adminBack.style.display = 'none';
+            }
+
+            applyRememberedEmail(type);
+        }
+
+        // E-POSTAYA GÖRE YOLCU / FİRMA TEYİT ALANLARINI OTOMATİK DEĞİŞTİR
+        function updateForgotFieldsByEmail() {
+            const emailVal = document.getElementById('forgotEmail').value.trim().toLowerCase();
+            const isFirma = emailVal.endsWith('@biletbul.com');
+
+            const yolcuFields = document.getElementById('yolcuVerifyFields');
+            const firmaFields = document.getElementById('firmaVerifyFields');
+
+            if (isFirma) {
+                yolcuFields.style.display = 'none';
+                firmaFields.style.display = 'block';
+                document.getElementById('forgotTc').required = false;
+                document.getElementById('forgotTel').required = false;
+                document.getElementById('forgotAdSoyad').required = true;
+                document.getElementById('forgotFirmaAdi').required = true;
+            } else {
+                yolcuFields.style.display = 'block';
+                firmaFields.style.display = 'none';
+                document.getElementById('forgotTc').required = true;
+                document.getElementById('forgotTel').required = true;
+                document.getElementById('forgotAdSoyad').required = false;
+                document.getElementById('forgotFirmaAdi').required = false;
             }
         }
 
-        function openFirmaModal() {
-            document.getElementById('firmaModal').style.display = 'flex';
+        function openForgotModal() {
+            const feedback = document.getElementById('forgotFeedback');
+            feedback.className = 'modal-feedback';
+            feedback.innerText = '';
+
+            document.getElementById('forgotStep1Form').reset();
+            document.getElementById('forgotStep2Form').reset();
+            backToForgotStep1();
+
+            const currentEmail = document.getElementById('email').value.trim();
+            if (currentEmail) {
+                document.getElementById('forgotEmail').value = currentEmail;
+            }
+            updateForgotFieldsByEmail();
+
+            document.getElementById('forgotModal').classList.add('open');
         }
 
-        function closeFirmaModal() {
-            document.getElementById('firmaModal').style.display = 'none';
+        function closeForgotModal() {
+            document.getElementById('forgotModal').classList.remove('open');
         }
+
+        function backToForgotStep1() {
+            document.getElementById('forgotStep1Form').style.display = 'block';
+            document.getElementById('forgotStep2Form').style.display = 'none';
+            document.getElementById('pillStep1').classList.add('active');
+            document.getElementById('pillStep2').classList.remove('active');
+            document.getElementById('forgotSubtitle').innerText = 'Hesap sahipliğinizi doğrulamak için kayıtlı bilgilerinizi giriniz.';
+        }
+
+        // 1. ADIM GÖNDERİMİ: KİMLİK BİLGİLERİNİ DOĞRULA VE KOD İSTE
+        document.getElementById('forgotStep1Form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('forgotFeedback');
+            const btn = document.getElementById('verifyBtn');
+
+            const payload = {
+                email: document.getElementById('forgotEmail').value.trim(),
+                tcNo: document.getElementById('forgotTc').value.trim(),
+                telefon: document.getElementById('forgotTel').value.trim(),
+                adSoyad: document.getElementById('forgotAdSoyad').value.trim(),
+                firmaAdi: document.getElementById('forgotFirmaAdi').value.trim()
+            };
+
+            btn.disabled = true;
+            btn.innerText = 'Kontrol Ediliyor...';
+
+            try {
+                const res = await fetch('/api/sifre-sifirla-dogrula', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    feedback.className = 'modal-feedback';
+                    feedback.innerText = '';
+
+                    document.getElementById('demoCodeText').innerText = data.demoCode;
+                    document.getElementById('forgotStep1Form').style.display = 'none';
+                    document.getElementById('forgotStep2Form').style.display = 'block';
+                    document.getElementById('pillStep1').classList.remove('active');
+                    document.getElementById('pillStep2').classList.add('active');
+                    document.getElementById('forgotSubtitle').innerText = 'E-posta adresinize gönderilen 6 haneli kodu ve yeni şifrenizi giriniz.';
+                } else {
+                    feedback.className = 'modal-feedback err';
+                    feedback.innerText = data.message || 'Bilgiler doğrulanamadı.';
+                }
+            } catch (err) {
+                feedback.className = 'modal-feedback err';
+                feedback.innerText = 'Sunucuya bağlanılamadı.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Bilgileri Doğrula & Kod Gönder';
+            }
+        });
+
+        // 2. ADIM GÖNDERİMİ: KODU DOĞRULA VE YENİ ŞİFREYİ KAYDET
+        document.getElementById('forgotStep2Form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const kod = document.getElementById('forgotCode').value.trim();
+            const yeniSifre = document.getElementById('forgotNewPass').value;
+            const yeniSifreTekrar = document.getElementById('forgotNewPassConfirm').value;
+            const feedback = document.getElementById('forgotFeedback');
+            const btn = document.getElementById('resetSaveBtn');
+
+            if (yeniSifre !== yeniSifreTekrar) {
+                feedback.className = 'modal-feedback err';
+                feedback.innerText = 'Girilen şifreler birbiriyle eşleşmiyor!';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Güncelleniyor...';
+
+            try {
+                const res = await fetch('/api/sifre-sifirla-tamamla', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ kod, yeniSifre })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    feedback.className = 'modal-feedback ok';
+                    feedback.innerText = data.message;
+
+                    setLoginType(data.rol);
+                    document.getElementById('email').value = data.email;
+                    document.getElementById('password').value = '';
+
+                    setTimeout(() => {
+                        closeForgotModal();
+                    }, 1600);
+                } else {
+                    feedback.className = 'modal-feedback err';
+                    feedback.innerText = data.message || 'Doğrulama başarısız.';
+                }
+            } catch (err) {
+                feedback.className = 'modal-feedback err';
+                feedback.innerText = 'Sunucuya bağlanılamadı.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Şifreyi Güncelle';
+            }
+        });
 
         // GİRİŞ İŞLEMİ
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
@@ -568,6 +919,7 @@
 
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
             const btn = document.getElementById('submitBtn');
 
             if (activeLoginType === 'firma' && !email.toLowerCase().endsWith('@biletbul.com')) {
@@ -585,23 +937,37 @@
                     body: JSON.stringify({
                         email: email,
                         password: password,
-                        loginType: activeLoginType
+                        loginType: activeLoginType,
+                        rememberMe: rememberMe
                     })
                 });
 
                 const data = await response.json();
 
                 if (data.success) {
+                    if (rememberMe) {
+                        localStorage.setItem(`biletbul_remember_${activeLoginType}`, email);
+                        localStorage.setItem('biletbul_last_role', activeLoginType);
+                    } else {
+                        localStorage.removeItem(`biletbul_remember_${activeLoginType}`);
+                        if (localStorage.getItem('biletbul_last_role') === activeLoginType) {
+                            localStorage.removeItem('biletbul_last_role');
+                        }
+                    }
+
                     document.getElementById('loginCard').style.display = 'none';
                     if (data.rol === 'FIRMA_SAHIBI') {
                         document.getElementById('successTitle').innerHTML = `Hoş Geldiniz, ${data.user.ad} ${data.user.soy_ad}!`;
                         document.getElementById('successSub').innerHTML = `<b>${data.user.firma_adi}</b> yönetim paneline aktarılıyorsunuz.`;
+                    } else if (data.rol === 'SISTEM_YONETICISI') {
+                        document.getElementById('successTitle').innerHTML = `Hoş Geldiniz, ${data.user.ad} ${data.user.soy_ad}!`;
+                        document.getElementById('successSub').innerHTML = `<b>Sistem Yöneticisi</b> kontrol paneline aktarılıyorsunuz.`;
                     }
                     document.getElementById('successCard').style.display = 'flex';
 
                     setTimeout(() => {
                         window.location.href = data.redirect || 'index.html';
-                    }, 2000);
+                    }, 1800);
                 } else {
                     alert(data.message || "Giriş başarısız!");
                     btn.innerHTML = "Giriş Yap";
@@ -611,49 +977,6 @@
                 console.error("Bağlantı hatası:", error);
                 alert("Sunucuya ulaşılamadı. Lütfen Node.js'in çalıştığından emin olun.");
                 btn.innerHTML = "Giriş Yap";
-                btn.disabled = false;
-            }
-        });
-
-        // FİRMA YETKİLİSİ KAYIT İŞLEMİ
-        document.getElementById('firmaRegisterForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const email = document.getElementById('regEmail').value.trim();
-            if (!email.toLowerCase().endsWith('@biletbul.com')) {
-                alert("Firma yetkilisi kaydı için @biletbul.com uzantılı kurumsal e-posta zorunludur!");
-                return;
-            }
-
-            const btn = document.getElementById('btnFirmaReg');
-            btn.innerText = "Kaydediliyor...";
-            btn.disabled = true;
-
-            try {
-                const res = await fetch('/api/firma/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        firma_id: document.getElementById('regFirmaId').value,
-                        ad: document.getElementById('regAd').value.trim(),
-                        soyad: document.getElementById('regSoyad').value.trim(),
-                        email: email,
-                        sifre: document.getElementById('regSifre').value
-                    })
-                });
-
-                const data = await res.json();
-                if (data.success) {
-                    alert(data.message);
-                    closeFirmaModal();
-                    document.getElementById('email').value = email;
-                } else {
-                    alert(data.message || data.error);
-                }
-            } catch (err) {
-                alert("Sunucu hatası oluştu.");
-            } finally {
-                btn.innerText = "Kaydet";
                 btn.disabled = false;
             }
         });
