@@ -698,3 +698,124 @@ BEGIN
       AND S.sefer_tarihi = @p_tarih;
 END;
 GO
+
+
+
+-- =========================================================
+-- 5. FİRMA VE FİRMA YETKİLİLERİ DÜZENLEMESİ (8 FİRMA - 8 YETKİLİ)
+-- =========================================================
+USE [Otobus-Bilet];
+GO
+
+-- 1. 8 numaralı Hidayet Takçı Turizm firmasını ekle / iletişim bilgilerini güncelle
+IF NOT EXISTS (SELECT 1 FROM Firma WHERE firma_id = 8)
+BEGIN
+    IF COLUMNPROPERTY(OBJECT_ID('Firma'), 'firma_id', 'IsIdentity') = 1
+        INSERT INTO Firma (firma_adi, firma_tel, firma_e_mail)
+        VALUES ('Hidayet Takçı Turizm', '03465858585', 'info@hidayettakci.com');
+    ELSE
+        INSERT INTO Firma (firma_id, firma_adi, firma_tel, firma_e_mail)
+        VALUES (8, 'Hidayet Takçı Turizm', '03465858585', 'info@hidayettakci.com');
+END
+ELSE
+BEGIN
+    UPDATE Firma
+    SET firma_adi = 'Hidayet Takçı Turizm',
+        firma_tel = '03465858585',
+        firma_e_mail = 'info@hidayettakci.com'
+    WHERE firma_id = 8;
+END
+GO
+
+-- 2. Mükerrer / yanlış firmaya bağlı eski Hidayet Takçı kaydını temizle
+DELETE FROM Firma_Yetkilisi
+WHERE e_mail = 'hidayet.takci@biletbul.com';
+GO
+
+-- 3. Tüm 8 firma için kurumsal (@biletbul.com) firma yetkililerini tanımla
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 1)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Ahmet', 'Karadeniz', 'ahmet.karadeniz@biletbul.com', 'doga123', 1);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 2)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Mustafa', 'Rize', 'mustafa.rize@biletbul.com', 'rize123', 2);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 3)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Kemal', 'Fırtına', 'kemal.firtina@biletbul.com', 'firtina123', 3);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 4)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Zeynep', 'Yıldız', 'zeynep.yildiz@biletbul.com', 'yildiz123', 4);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 5)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Burak', 'Yıldırım', 'burak.yildirim@biletbul.com', 'yildirim123', 5);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 6)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Elif', 'Maraş', 'elif.maras@biletbul.com', 'maras123', 6);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 7)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Gülseren', 'İnce', 'gulseren.ince@biletbul.com', 'ince123', 7);
+
+IF NOT EXISTS (SELECT 1 FROM Firma_Yetkilisi WHERE firma_id = 8)
+    INSERT INTO Firma_Yetkilisi (ad, soy_ad, e_mail, sifre, firma_id)
+    VALUES ('Hidayet', 'Takçı', 'hidayet@biletbul.com', '123456', 8);
+GO
+
+
+
+-- =========================================================
+-- 6. SİSTEM YÖNETİCİSİ VE KUPON YÖNETİMİ TABLOLARI
+-- =========================================================
+USE [Otobus-Bilet];
+GO
+
+-- 1. Sistem Yöneticisi Tablosu
+IF OBJECT_ID('Sistem_Yoneticisi', 'U') IS NULL
+BEGIN
+    CREATE TABLE Sistem_Yoneticisi (
+        admin_id INT IDENTITY(1,1) PRIMARY KEY,
+        ad VARCHAR(50) NOT NULL,
+        soy_ad VARCHAR(50) NOT NULL,
+        e_mail VARCHAR(100) UNIQUE NOT NULL,
+        sifre VARCHAR(100) NOT NULL
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM Sistem_Yoneticisi WHERE e_mail = 'admin@biletbul.com')
+BEGIN
+    INSERT INTO Sistem_Yoneticisi (ad, soy_ad, e_mail, sifre)
+    VALUES ('Sistem', 'Yöneticisi', 'admin@biletbul.com', 'admin123');
+END
+GO
+
+-- 2. Kupon Tablosu (Şartlı İndirim Kampanyaları)
+IF OBJECT_ID('Kupon', 'U') IS NULL
+BEGIN
+    CREATE TABLE Kupon (
+        kupon_id INT IDENTITY(1,1) PRIMARY KEY,
+        kupon_kodu VARCHAR(30) UNIQUE NOT NULL,
+        indirim_tipi VARCHAR(15) NOT NULL CHECK (indirim_tipi IN ('TUTAR', 'YUZDE')),
+        indirim_degeri DECIMAL(10, 2) NOT NULL CHECK (indirim_degeri > 0),
+        min_tutar DECIMAL(10, 2) NOT NULL DEFAULT 0,
+        min_koltuk INT NOT NULL DEFAULT 1,
+        kullanim_limiti INT NOT NULL DEFAULT 100,
+        kullanilan_adet INT NOT NULL DEFAULT 0,
+        son_kullanma_tarihi DATE NOT NULL,
+        aktif_mi BIT NOT NULL DEFAULT 1,
+        aciklama VARCHAR(200) NULL
+    );
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM Kupon WHERE kupon_kodu = 'HOSGELDIN50')
+BEGIN
+    INSERT INTO Kupon (kupon_kodu, indirim_tipi, indirim_degeri, min_tutar, min_koltuk, kullanim_limiti, son_kullanma_tarihi, aktif_mi, aciklama)
+    VALUES ('HOSGELDIN50', 'TUTAR', 50.00, 250.00, 1, 100, '2027-12-31', 1, '250 TL ve üzeri bilet alımlarında 50 TL indirim');
+END
+GO
