@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Yöneticisi Paneli | BiletBul</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-accent: #FFB6C1;
+            --accent-glow: rgba(255, 182, 193, 0.4);
+            --pure-black: #000000;
+            --card-bg: rgba(20, 20, 20, 0.88);
+            --border-color: #333333;
+            --text-main: #FFFFFF;
+            --text-muted: #999999;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--pure-black);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: url('uyegirisarkaplan.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        input, select, button, table {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Times New Roman', Times, serif !important;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--pure-black);
+            text-decoration: none;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            -webkit-text-stroke: 1.5px var(--primary-accent);
+            text-shadow: 0 0 15px var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            color: var(--primary-accent);
+        }
+
+        .admin-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .role-tag {
+            background: rgba(255, 182, 193, 0.15);
+            border: 1px solid var(--primary-accent);
+            color: var(--primary-accent);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ÜST KONTROL SATIRI */
+        .top-control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(12, 12, 12, 0.85);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+            padding: 7px;
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #dcdcdc;
+            padding: 14px 28px;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-accent);
+            color: #ffffff;
+            background: rgba(255, 182, 193, 0.1);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-accent);
+            color: var(--pure-black);
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* SAĞ KENAR TEK KUTU ÖZET */
+        .compact-stats-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: 2px solid var(--primary-accent);
+            border-radius: 14px;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            backdrop-filter: blur(12px);
+        }
+
+        .compact-stat-item {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+        }
+
+        .compact-stat-item span {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .compact-stat-item strong {
+            font-size: 18px;
+            color: var(--primary-accent);
+            font-weight: 800;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border-color);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* KUPON SEKMESİ: SOLDA KARE KUTU FORM, SAĞDA TAM SIĞAN TABLO */
+        #tab-kuponlar.active {
+            display: grid;
+            grid-template-columns: 410px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* PANEL KUTULARI */
+        .panel-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            min-width: 0;
+        }
+
+        .panel-box h3 {
+            color: var(--primary-accent);
+            font-size: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* 4x2 SİMETRİK FORM IZGARASI */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            column-gap: 24px;
+            row-gap: 20px;
+            align-items: end;
+        }
+
+        /* KARE KUPON FORMU İÇ IZGARASI */
+        .coupon-square-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 16px;
+            row-gap: 16px;
+            align-items: end;
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .input-group input,
+        .input-group select {
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid var(--border-color);
+            padding: 10px 13px;
+            border-radius: 9px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: 44px;
+            margin: 0;
+            transition: border-color 0.25s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--primary-accent);
+        }
+
+        .action-btn {
+            box-sizing: border-box;
+            background: var(--primary-accent);
+            color: var(--pure-black);
+            border: none;
+            padding: 0 20px;
+            height: 44px;
+            border-radius: 9px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            width: 100%;
+            margin: 0;
+        }
+
+        .action-btn:hover {
+            background: #ffc8d1;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* TABLOLAR (YATAY KAYDIRMASIZ TAM SIĞDIRMA) */
+        .table-wrapper {
+            width: 100%;
+            overflow: visible;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        th, td {
+            padding: 11px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13.5px;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--primary-accent);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            background: rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+        }
+
+        /* KUPON TABLOSU KOMPAKT SÜTUN AYARI */
+        .coupon-table th,
+        .coupon-table td {
+            padding: 10px 7px;
+            font-size: 12.5px;
+        }
+
+        .coupon-table th {
+            font-size: 11px;
+            letter-spacing: 0.4px;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .desc-cell {
+            max-width: 185px;
+            line-height: 1.35;
+            color: #dcdcdc;
+        }
+
+        .action-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: rgba(255, 182, 193, 0.05);
+        }
+
+        .btn-sm-danger {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .btn-sm-danger:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm-toggle {
+            background: transparent;
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .btn-sm-toggle:hover {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .badge-active {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+            padding: 4px 9px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .badge-passive {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+            padding: 4px 9px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .search-filter {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+            width: 250px;
+        }
+
+        @media (max-width: 1200px) {
+            #tab-kuponlar.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid, .coupon-square-grid {
+                grid-template-columns: 1fr;
+            }
+            .span-2 {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">BiletBul</a>
+        <div class="admin-badge">
+            <span class="role-tag" id="adminNameTag">🛡 Sistem Yöneticisi</span>
+            <button class="logout-btn" onclick="cikisYap()">Çıkış Yap</button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="top-control-bar">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="sekmeDegistir('firmalar', this)">🏢 Firmalar & Yetkililer</button>
+                <button class="tab-btn" onclick="sekmeDegistir('uyeler', this)">👥 Üyeler (Yolcular)</button>
+                <button class="tab-btn" onclick="sekmeDegistir('kuponlar', this)">🎟️ Kupon Tanımla & Yayınla</button>
+            </div>
+
+            <div class="compact-stats-box">
+                <div class="compact-stat-item">
+                    <span>Firma:</span>
+                    <strong id="statFirma">0</strong>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="compact-stat-item">
+                    <span>Üye:</span>
+                    <strong id="statUye">0</strong>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="compact-stat-item">
+                    <span>Kupon:</span>
+                    <strong id="statKupon">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. SEKME: FİRMALAR -->
+        <div id="tab-firmalar" class="tab-content active">
+            <div class="panel-box">
+                <h3>+ Yeni Otobüs Firması ve Yetkilisi Tanımla</h3>
+                <form id="firmaEkleForm" class="form-grid">
+                    <div class="input-group">
+                        <label>Firma Adı</label>
+                        <input type="text" id="firmaAdi" placeholder="Örn: Anadolu Ekspres" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Firma Telefon</label>
+                        <input type="text" id="firmaTel" placeholder="03120000000" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Firma E-Posta</label>
+                        <input type="email" id="firmaEmail" placeholder="info@firma.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Yetkili Adı</label>
+                        <input type="text" id="yetkiliAd" placeholder="Örn: Can" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Yetkili Soyadı</label>
+                        <input type="text" id="yetkiliSoyad" placeholder="Örn: Yılmaz" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Yetkili Kurumsal E-Posta</label>
+                        <input type="email" id="yetkiliEmail" placeholder="can.yilmaz@biletbul.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Yetkili İlk Şifresi</label>
+                        <input type="password" id="yetkiliSifre" placeholder="••••••" required>
+                    </div>
+                    <button type="submit" class="action-btn">+ Firmayı Ekle</button>
+                </form>
+            </div>
+
+            <div class="panel-box">
+                <h3>
+                    <span>Kayıtlı Firmalar ve Kurumsal Bilgileri</span>
+                    <input type="text" class="search-filter" placeholder="Firma veya yetkili ara..." onkeyup="tabloFiltrele('firmaTableBody', this.value)">
+                </h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Firma Adı</th>
+                                <th>Firma Telefon</th>
+                                <th>Firma E-Posta</th>
+                                <th>Firma Yetkilisi</th>
+                                <th>Yetkili E-Posta</th>
+                                <th>Otobüs Sayısı</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="firmaTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SEKME: ÜYELER -->
+        <div id="tab-uyeler" class="tab-content">
+            <div class="panel-box">
+                <h3>+ Yeni Yolcu Üyesi Ekle</h3>
+                <form id="uyeEkleForm" class="form-grid">
+                    <div class="input-group">
+                        <label>TC Kimlik No (11 Hane)</label>
+                        <input type="text" id="uyeTc" maxlength="11" placeholder="12345678901" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Ad</label>
+                        <input type="text" id="uyeAd" placeholder="Ad" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Soyad</label>
+                        <input type="text" id="uyeSoyad" placeholder="Soyad" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Cinsiyet</label>
+                        <select id="uyeCinsiyet" required>
+                            <option value="K">Kadın</option>
+                            <option value="E">Erkek</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Telefon</label>
+                        <input type="text" id="uyeTel" placeholder="05550000000" required>
+                    </div>
+                    <div class="input-group">
+                        <label>E-Posta</label>
+                        <input type="email" id="uyeEmail" placeholder="ornek@mail.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Üye Şifresi</label>
+                        <input type="password" id="uyeSifre" placeholder="••••••" required>
+                    </div>
+                    <button type="submit" class="action-btn">+ Üye Ekle</button>
+                </form>
+            </div>
+
+            <div class="panel-box">
+                <h3>
+                    <span>Sistemdeki Tüm Üyeler</span>
+                    <input type="text" class="search-filter" placeholder="TC, ad veya e-posta ara..." onkeyup="tabloFiltrele('uyeTableBody', this.value)">
+                </h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>TC Kimlik No</th>
+                                <th>Ad Soyad</th>
+                                <th>Cinsiyet</th>
+                                <th>Telefon</th>
+                                <th>E-Posta</th>
+                                <th>Bilet Sayısı</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="uyeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. SEKME: KUPON YÖNETİMİ -->
+        <div id="tab-kuponlar" class="tab-content">
+            <div class="panel-box">
+                <h3>+ Yeni İndirim Kuponu</h3>
+                <form id="kuponEkleForm" class="coupon-square-grid">
+                    <div class="input-group span-2">
+                        <label>Kupon Kodu</label>
+                        <input type="text" id="kuponKodu" placeholder="Örn: YAZ100" style="text-transform: uppercase;" required>
+                    </div>
+                    <div class="input-group">
+                        <label>İndirim Tipi</label>
+                        <select id="indirimTipi" required>
+                            <option value="TUTAR">Sabit Tutar (₺)</option>
+                            <option value="YUZDE">Yüzde (%)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>İndirim Değeri</label>
+                        <input type="number" step="0.01" min="1" id="indirimDegeri" placeholder="100" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Min. Tutar (₺)</label>
+                        <input type="number" step="0.01" min="0" id="minTutar" value="0" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Min. Koltuk</label>
+                        <input type="number" min="1" id="minKoltuk" value="1" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Kullanım Limiti</label>
+                        <input type="number" min="1" id="kullanimLimiti" value="50" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Son Tarih</label>
+                        <input type="date" id="sonKullanmaTarihi" required>
+                    </div>
+                    <div class="input-group span-2">
+                        <label>Açıklama</label>
+                        <input type="text" id="kuponAciklama" placeholder="Örn: 2 bilet alana 100 TL indirim">
+                    </div>
+                    <button type="submit" class="action-btn span-2">+ Kuponu Yayınla</button>
+                </form>
+            </div>
+
+            <div class="panel-box">
+                <h3>Yayınlanan Kuponlar ve Şartları</h3>
+                <div class="table-wrapper">
+                    <table class="coupon-table">
+                        <thead>
+                            <tr>
+                                <th>Kupon Kodu</th>
+                                <th>İndirim</th>
+                                <th>Min. Tutar</th>
+                                <th>Koltuk</th>
+                                <th>Kullanım</th>
+                                <th>Son Tarih</th>
+                                <th>Açıklama</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kuponTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            verileriYukle();
+        });
+
+        function sekmeDegistir(sekmeAdi, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${sekmeAdi}`).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function tabloFiltrele(tbodyId, aranan) {
+            const filtre = aranan.toLowerCase();
+            const satirlar = document.getElementById(tbodyId).getElementsByTagName('tr');
+            for (let satir of satirlar) {
+                satir.style.display = satir.innerText.toLowerCase().includes(filtre) ? '' : 'none';
+            }
+        }
+
+        async function verileriYukle() {
+            try {
+                const res = await fetch('/api/admin/veriler');
+                if (res.status === 403 || res.status === 401) {
+                    alert("Bu sayfaya erişim için Sistem Yöneticisi girişi yapmalısınız!");
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (!data.success) return;
+
+                document.getElementById('adminNameTag').innerText = `🛡 ${data.admin.ad} ${data.admin.soy_ad}`;
+                document.getElementById('statFirma').innerText = data.firmalar.length;
+                document.getElementById('statUye').innerText = data.uyeler.length;
+                document.getElementById('statKupon').innerText = data.kuponlar.length;
+
+                // Firmalar Tablosu
+                const firmaTbody = document.getElementById('firmaTableBody');
+                firmaTbody.innerHTML = data.firmalar.map(f => `
+                    <tr>
+                        <td class="nowrap">#${f.firma_id}</td>
+                        <td><strong>${f.firma_adi}</strong></td>
+                        <td class="nowrap">${f.firma_tel || '-'}</td>
+                        <td>${f.firma_e_mail || '-'}</td>
+                        <td>${f.yetkili_ad ? `${f.yetkili_ad} ${f.yetkili_soyad}` : '<span style="color:#888">Atanmamış</span>'}</td>
+                        <td>${f.yetkili_email || '-'}</td>
+                        <td class="nowrap">${f.otobus_sayisi} Otobüs</td>
+                        <td class="nowrap">
+                            <button class="btn-sm-danger" onclick="firmaSil(${f.firma_id}, '${f.firma_adi}')">Sil</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Üyeler Tablosu
+                const uyeTbody = document.getElementById('uyeTableBody');
+                uyeTbody.innerHTML = data.uyeler.map(u => `
+                    <tr>
+                        <td class="nowrap">${u.tc_no}</td>
+                        <td><strong>${u.ad} ${u.soy_ad}</strong></td>
+                        <td class="nowrap">${u.cinsiyet === 'K' ? 'Kadın' : 'Erkek'}</td>
+                        <td class="nowrap">${u.telefon}</td>
+                        <td>${u.e_mail}</td>
+                        <td class="nowrap">${u.bilet_sayisi} Bilet</td>
+                        <td class="nowrap">
+                            <button class="btn-sm-danger" onclick="uyeSil('${u.tc_no}', '${u.ad} ${u.soy_ad}')">Üyeyi Sil</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Kuponlar Tablosu
+                const kuponTbody = document.getElementById('kuponTableBody');
+                kuponTbody.innerHTML = data.kuponlar.map(k => {
+                    const indirimMetin = k.indirim_tipi === 'YUZDE' ? `%${k.indirim_degeri}` : `${k.indirim_degeri} ₺`;
+                    const tarih = new Date(k.son_kullanma_tarihi).toLocaleDateString('tr-TR');
+                    const durumBadge = k.aktif_mi
+                        ? '<span class="badge-active">Aktif</span>'
+                        : '<span class="badge-passive">Pasif</span>';
+
+                    return `
+                        <tr>
+                            <td class="nowrap"><strong style="color:var(--primary-accent); letter-spacing:0.6px;">${k.kupon_kodu}</strong></td>
+                            <td class="nowrap">${indirimMetin}</td>
+                            <td class="nowrap">${k.min_tutar} ₺</td>
+                            <td class="nowrap">${k.min_koltuk} Koltuk</td>
+                            <td class="nowrap">${k.kullanilan_adet} / ${k.kullanim_limiti}</td>
+                            <td class="nowrap">${tarih}</td>
+                            <td class="desc-cell">${k.aciklama || '-'}</td>
+                            <td class="nowrap">${durumBadge}</td>
+                            <td>
+                                <div class="action-cell">
+                                    <button class="btn-sm-toggle" onclick="kuponDurumDegistir(${k.kupon_id})">${k.aktif_mi ? 'Durdur' : 'Aktifleştir'}</button>
+                                    <button class="btn-sm-danger" onclick="kuponSil(${k.kupon_id}, '${k.kupon_kodu}')">Sil</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                console.error("Veri yükleme hatası:", err);
+            }
+        }
+
+        // Firma Ekle
+        document.getElementById('firmaEkleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                firma_adi: document.getElementById('firmaAdi').value,
+                firma_tel: document.getElementById('firmaTel').value,
+                firma_e_mail: document.getElementById('firmaEmail').value,
+                yetkili_ad: document.getElementById('yetkiliAd').value,
+                yetkili_soyad: document.getElementById('yetkiliSoyad').value,
+                yetkili_email: document.getElementById('yetkiliEmail').value,
+                yetkili_sifre: document.getElementById('yetkiliSifre').value
+            };
+
+            const res = await fetch('/api/admin/firma-ekle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            alert(data.message);
+            if (data.success) {
+                e.target.reset();
+                verileriYukle();
+            }
+        });
+
+        async function firmaSil(firmaId, firmaAdi) {
+            if (!confirm(`"${firmaAdi}" firmasını ve yetkili hesabını silmek istediğinize emin misiniz?`)) return;
+            const res = await fetch(`/api/admin/firma/${firmaId}`, { method: 'DELETE' });
+            const data = await res.json();
+            alert(data.message);
+            if (data.success) verileriYukle();
+        }
+
+        // Üye Ekle
+        document.getElementById('uyeEkleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                tc_no: document.getElementById('uyeTc').value,
+                ad: document.getElementById('uyeAd').value,
+                soy_ad: document.getElementById('uyeSoyad').value,
+                cinsiyet: document.getElementById('uyeCinsiyet').value,
+                telefon: document.getElementById('uyeTel').value,
+                e_mail: document.getElementById('uyeEmail').value,
+                sifre: document.getElementById('uyeSifre').value
+            };
+
+            const res = await fetch('/api/admin/uye-ekle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            alert(data.message);
+            if (data.success) {
+                e.target.reset();
+                verileriYukle();
+            }
+        });
+
+        async function uyeSil(tcNo, adSoyad) {
+            if (!confirm(`"${adSoyad}" (${tcNo}) üyesini silmek istediğinize emin misiniz?`)) return;
+            const res = await fetch(`/api/admin/uye/${tcNo}`, { method: 'DELETE' });
+            const data = await res.json();
+            alert(data.message);
+            if (data.success) verileriYukle();
+        }
+
+        // Kupon Ekle
+        document.getElementById('kuponEkleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                kupon_kodu: document.getElementById('kuponKodu').value,
+                indirim_tipi: document.getElementById('indirimTipi').value,
+                indirim_degeri: document.getElementById('indirimDegeri').value,
+                min_tutar: document.getElementById('minTutar').value,
+                min_koltuk: document.getElementById('minKoltuk').value,
+                kullanim_limiti: document.getElementById('kullanimLimiti').value,
+                son_kullanma_tarihi: document.getElementById('sonKullanmaTarihi').value,
+                aciklama: document.getElementById('kuponAciklama').value
+            };
+
+            const res = await fetch('/api/admin/kupon-ekle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            alert(data.message);
+            if (data.success) {
+                e.target.reset();
+                verileriYukle();
+            }
+        });
+
+        async function kuponDurumDegistir(kuponId) {
+            const res = await fetch(`/api/admin/kupon/${kuponId}/durum`, { method: 'PATCH' });
+            const data = await res.json();
+            if (data.success) verileriYukle();
+        }
+
+        async function kuponSil(kuponId, kod) {
+            if (!confirm(`"${kod}" kuponunu silmek istediğinize emin misiniz?`)) return;
+            const res = await fetch(`/api/admin/kupon/${kuponId}`, { method: 'DELETE' });
+            const data = await res.json();
+            alert(data.message);
+            if (data.success) verileriYukle();
+        }
+
+        async function cikisYap() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = 'login.html';
+        }
+    </script>
+
+</body>
+</html>
