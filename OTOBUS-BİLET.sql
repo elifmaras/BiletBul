@@ -819,3 +819,20 @@ BEGIN
     VALUES ('HOSGELDIN50', 'TUTAR', 50.00, 250.00, 1, 100, '2027-12-31', 1, '250 TL ve üzeri bilet alımlarında 50 TL indirim');
 END
 GO
+
+
+
+-- ============================================================================
+-- BCRYPT ŞİFRE HASH UYUMLULUĞU İÇİN SÜTUN GÜNCELLEMELERİ (60 KARAKTER HASH)
+-- ============================================================================
+IF OBJECT_ID('Yolcu', 'U') IS NOT NULL
+    ALTER TABLE Yolcu ALTER COLUMN sifre VARCHAR(255) NOT NULL;
+GO
+
+IF OBJECT_ID('Firma_Yetkilisi', 'U') IS NOT NULL
+    ALTER TABLE Firma_Yetkilisi ALTER COLUMN sifre VARCHAR(255) NOT NULL;
+GO
+
+IF OBJECT_ID('Sistem_Yoneticisi', 'U') IS NOT NULL
+    ALTER TABLE Sistem_Yoneticisi ALTER COLUMN sifre VARCHAR(255) NOT NULL;
+GO
