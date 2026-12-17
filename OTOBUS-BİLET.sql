@@ -836,3 +836,253 @@ GO
 IF OBJECT_ID('Sistem_Yoneticisi', 'U') IS NOT NULL
     ALTER TABLE Sistem_Yoneticisi ALTER COLUMN sifre VARCHAR(255) NOT NULL;
 GO
+
+
+
+-- ============================================================
+-- 1) Otobus.otobus_id ve Sefer.sefer_id otomatik artış (SEQUENCE + DEFAULT)
+--    ("Cannot insert the value NULL into column 'otobus_id'" hatası için)
+-- ============================================================
+USE [Otobus-Bilet];
+GO
+
+IF EXISTS (
+    SELECT 1
+    FROM sys.columns
+    WHERE object_id = OBJECT_ID('dbo.Otobus')
+      AND name = 'otobus_id'
+      AND is_identity = 0
+)
+BEGIN
+    IF OBJECT_ID('dbo.Seq_OtobusId', 'SO') IS NULL
+    BEGIN
+        DECLARE @nextOtobusId INT;
+        SELECT @nextOtobusId = ISNULL(MAX(otobus_id), 0) + 1 FROM dbo.Otobus;
+        DECLARE @sqlOtobus NVARCHAR(MAX) =
+            N'CREATE SEQUENCE dbo.Seq_OtobusId AS INT START WITH '
+            + CAST(@nextOtobusId AS NVARCHAR(20))
+            + N' INCREMENT BY 1 NO CACHE;';
+        EXEC(@sqlOtobus);
+    END
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sys.default_constraints dc
+        INNER JOIN sys.columns c
+            ON dc.parent_object_id = c.object_id
+           AND dc.parent_column_id = c.column_id
+        WHERE dc.parent_object_id = OBJECT_ID('dbo.Otobus')
+          AND c.name = 'otobus_id'
+    )
+    BEGIN
+        EXEC(N'ALTER TABLE dbo.Otobus ADD CONSTRAINT DF_Otobus_otobus_id DEFAULT (NEXT VALUE FOR dbo.Seq_OtobusId) FOR otobus_id;');
+    END
+END
+GO
+
+IF EXISTS (
+    SELECT 1
+    FROM sys.columns
+    WHERE object_id = OBJECT_ID('dbo.Sefer')
+      AND name = 'sefer_id'
+      AND is_identity = 0
+)
+BEGIN
+    IF OBJECT_ID('dbo.Seq_SeferId', 'SO') IS NULL
+    BEGIN
+        DECLARE @nextSeferId INT;
+        SELECT @nextSeferId = ISNULL(MAX(sefer_id), 0) + 1 FROM dbo.Sefer;
+        DECLARE @sqlSefer NVARCHAR(MAX) =
+            N'CREATE SEQUENCE dbo.Seq_SeferId AS INT START WITH '
+            + CAST(@nextSeferId AS NVARCHAR(20))
+            + N' INCREMENT BY 1 NO CACHE;';
+        EXEC(@sqlSefer);
+    END
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sys.default_constraints dc
+        INNER JOIN sys.columns c
+            ON dc.parent_object_id = c.object_id
+           AND dc.parent_column_id = c.column_id
+        WHERE dc.parent_object_id = OBJECT_ID('dbo.Sefer')
+          AND c.name = 'sefer_id'
+    )
+    BEGIN
+        EXEC(N'ALTER TABLE dbo.Sefer ADD CONSTRAINT DF_Sefer_sefer_id DEFAULT (NEXT VALUE FOR dbo.Seq_SeferId) FOR sefer_id;');
+    END
+END
+GO
+
+-- ============================================================
+-- 2) Eski KoltukDurumGuncelle trigger'ını devre dışı bırak (çakışmayı önler)
+-- ============================================================
+IF OBJECT_ID('dbo.KoltukDurumGuncelle', 'TR') IS NOT NULL
+BEGIN
+    DISABLE TRIGGER dbo.KoltukDurumGuncelle ON dbo.Bilet;
+END
+GO
+
+-- ============================================================
+-- 3) SP_BiletSatinAl: İade edilip boşta bekleyen koltuk satırı varsa UPDATE,
+--    yoksa INSERT (Primary Key çakışmasını çözer)
+-- ============================================================
+ALTER PROCEDURE dbo.SP_BiletSatinAl
+    @p_tc_no CHAR(11),
+    @p_ad VARCHAR(50),
+    @p_soy_ad VARCHAR(50),
+    @p_cinsiyet CHAR(1),
+    @p_kart_no VARCHAR(16),
+    @p_skt VARCHAR(5),
+    @p_cvc CHAR(3),
+    @p_sefer_id INT,
+    @p_koltuk_no INT,
+    @p_fiyat DECIMAL(10,2)
+AS
+BEGIN
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- 1. GÜVENLİK KONTROLÜ (Sadece kayıtlı üyeler bilet alabilir!)
+        IF NOT EXISTS (SELECT 1 FROM Yolcu WHERE tc_no = @p_tc_no)
+        BEGIN
+            RAISERROR('Sadece sisteme kayıtlı üyeler bilet alabilir! Lütfen geçerli bir TC Kimlik No giriniz.', 16, 1);
+        END
+
+        -- 2. KART KONTROLÜ
+        DECLARE @v_kart_id INT;
+        SELECT @v_kart_id = kart_id FROM Kart_Bilgileri WHERE kart_no = @p_kart_no;
+
+        IF @v_kart_id IS NULL
+        BEGIN
+            SELECT @v_kart_id = ISNULL(MAX(kart_id), 200) + 1 FROM Kart_Bilgileri;
+            INSERT INTO Kart_Bilgileri (kart_id, kart_no, son_kullanim, cvc)
+            VALUES (@v_kart_id, @p_kart_no, @p_skt, @p_cvc);
+        END
+
+        -- 3. ÖDEMEYİ AL
+        DECLARE @v_odeme_id INT;
+        SELECT @v_odeme_id = ISNULL(MAX(odeme_id), 4000) + 1 FROM Odeme;
+        INSERT INTO Odeme (odeme_id, odeme_durumu, tutar, kart_id)
+        VALUES (@v_odeme_id, 'Onaylandı', @p_fiyat, @v_kart_id);
+
+        -- 4. BİLETİ KES
+        DECLARE @v_bilet_id INT;
+        SELECT @v_bilet_id = ISNULL(MAX(bilet_id), 7000) + 1 FROM Bilet;
+        INSERT INTO Bilet (bilet_id, sefer_id, fiyat, satis_tarihi)
+        VALUES (@v_bilet_id, @p_sefer_id, @p_fiyat, GETDATE());
+
+        -- 5. KOLTUĞU REZERVE ET (iade edilip boşta bekleyen satır varsa UPDATE, yoksa INSERT)
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.Koltuk
+            WHERE sefer_id = @p_sefer_id AND koltuk_no = @p_koltuk_no
+        )
+        BEGIN
+            IF EXISTS (
+                SELECT 1
+                FROM dbo.Koltuk
+                WHERE sefer_id = @p_sefer_id
+                  AND koltuk_no = @p_koltuk_no
+                  AND bilet_id IS NOT NULL
+            )
+            BEGIN
+                RAISERROR('Seçtiğiniz koltuk az önce başka biri tarafından satın alındı.', 16, 1);
+            END
+
+            UPDATE dbo.Koltuk
+            SET bilet_id = @v_bilet_id
+            WHERE sefer_id = @p_sefer_id AND koltuk_no = @p_koltuk_no;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO dbo.Koltuk (sefer_id, koltuk_no, bilet_id)
+            VALUES (@p_sefer_id, @p_koltuk_no, @v_bilet_id);
+        END
+
+        -- 6. SATIN ALMA İLİŞKİSİNİ KUR
+        INSERT INTO Satin_Alir (tc_no, bilet_id, odeme_id)
+        VALUES (@p_tc_no, @v_bilet_id, @v_odeme_id);
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        DECLARE @ErrorMsg NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(@ErrorMsg, 16, 1);
+    END CATCH
+END;
+GO
+
+-- ============================================================
+-- 4) Bilet satış geçmişi için ayrı log tablosu (Bilet_Log)
+-- ============================================================
+IF OBJECT_ID('dbo.Bilet_Log', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Bilet_Log (
+        log_id INT IDENTITY(1,1) PRIMARY KEY,
+        bilet_id INT NOT NULL,
+        sefer_id INT NOT NULL,
+        islem_tipi NVARCHAR(30) NOT NULL,
+        tutar DECIMAL(10,2) NULL,
+        aciklama NVARCHAR(200) NULL,
+        islem_tarihi DATETIME NOT NULL DEFAULT GETDATE()
+    );
+END
+GO
+
+-- ============================================================
+-- 5) Aktif Trigger 1: Ödeme iade/iptal edilince koltuğu otomatik boşa çıkar
+-- ============================================================
+IF OBJECT_ID('dbo.TRG_OdemeIadeKoltukAc', 'TR') IS NOT NULL
+    DROP TRIGGER dbo.TRG_OdemeIadeKoltukAc;
+GO
+
+CREATE TRIGGER dbo.TRG_OdemeIadeKoltukAc
+ON dbo.Odeme
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT UPDATE(odeme_durumu)
+        RETURN;
+
+    UPDATE K
+    SET K.bilet_id = NULL
+    FROM dbo.Koltuk K
+    INNER JOIN dbo.Satin_Alir SA ON SA.bilet_id = K.bilet_id
+    INNER JOIN inserted i ON i.odeme_id = SA.odeme_id
+    INNER JOIN deleted d ON d.odeme_id = i.odeme_id
+    WHERE i.odeme_durumu IN (N'İade Edildi', N'Iade Edildi', N'İptal Edildi')
+      AND ISNULL(d.odeme_durumu, N'') <> i.odeme_durumu;
+END;
+GO
+
+-- ============================================================
+-- 6) Aktif Trigger 2: Her yeni bilet kesildiğinde Bilet_Log'a otomatik kayıt düş
+-- ============================================================
+IF OBJECT_ID('dbo.TRG_BiletSatisLog', 'TR') IS NOT NULL
+    DROP TRIGGER dbo.TRG_BiletSatisLog;
+GO
+
+CREATE TRIGGER dbo.TRG_BiletSatisLog
+ON dbo.Bilet
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Bilet_Log (bilet_id, sefer_id, islem_tipi, tutar, aciklama, islem_tarihi)
+    SELECT
+        i.bilet_id,
+        i.sefer_id,
+        N'SATIS',
+        i.fiyat,
+        N'Yeni bilet satışı otomatik loglandı.',
+        GETDATE()
+    FROM inserted i;
+END;
+GO
