@@ -3,213 +3,963 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bilet İptal / İade | BiletBul</title>
+    <title>BiletBul | Bilet İptal / İade</title>
     <style>
         :root {
-            --primary-accent: #FFB6C1; 
-            --accent-glow: rgba(255, 182, 193, 0.4);
-            --danger-color: #FF6B6B;
-            --danger-glow: rgba(255, 107, 107, 0.4);
-            --success-color: #2ecc71;
-            --success-glow: rgba(46, 204, 113, 0.4);
+            --primary-accent: #FFB6C1;
+            --accent-glow: rgba(255, 182, 193, 0.72);
             --pure-black: #000000;
-            --card-bg: rgba(20, 20, 20, 0.85);
-            --border-color: #333333;
+            --card-bg: rgba(16, 12, 14, 0.88);
+            --border-color: rgba(255, 255, 255, 0.12);
             --text-main: #FFFFFF;
-            --text-muted: #888888;
+            --text-muted: #9a9095;
+            --danger: #ff6b6b;
+            --danger-soft: #ff7f7f;
+            --success: #2ecc71;
         }
 
-        color-scheme: dark;
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-        body { background-color: var(--pure-black); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; background-image: url('iadegorsel.png'); background-size: cover; background-position: center; background-attachment: fixed; }
+        body {
+            min-height: 100vh;
+            background-color: var(--pure-black);
+            background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.5)), url('iadegorsel.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+        }
 
-        header { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(15px); padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
-        .logo { font-size: 32px; font-weight: 900; color: var(--pure-black); text-decoration: none; letter-spacing: 2px; text-transform: uppercase; -webkit-text-stroke: 1.5px var(--primary-accent); text-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s ease; }
-        .logo:hover { color: var(--primary-accent); }
-        .header-links { display: flex; gap: 25px; align-items: center; }
-        .header-links a { color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 500; transition: all 0.3s ease; position: relative; }
-        .header-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0; background-color: var(--primary-accent); transition: width 0.3s ease; }
-        .header-links a:hover { color: var(--text-main); }
-        .header-links a:hover::after { width: 100%; }
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
 
-        .container { flex-grow: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; }
+        .logo {
+            display: inline-block;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--pure-black);
+            -webkit-text-stroke: 1.5px var(--primary-accent);
+            text-shadow: 0 0 15px var(--accent-glow), 0 0 5px rgba(255, 182, 193, 0.35);
+            text-decoration: none;
+            line-height: 1.1;
+            transition: transform 0.2s ease, text-shadow 0.2s ease;
+        }
 
-        .refund-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 40px 50px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); backdrop-filter: blur(12px); width: 100%; max-width: 550px; position: relative; animation: fadeIn 0.5s ease-out; }
-        .refund-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--danger-color); box-shadow: 0 0 15px var(--danger-color); }
-        .refund-card h2 { font-size: 24px; margin-bottom: 5px; color: var(--text-main); text-align: center; }
-        .subtitle { text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 25px; }
+        .logo:hover {
+            transform: scale(1.03);
+            text-shadow: 0 0 22px rgba(255, 182, 193, 0.9), 0 0 8px rgba(255, 182, 193, 0.5);
+        }
 
-        .ticket-summary { background: rgba(0, 0, 0, 0.4); border: 1px dashed var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
-        .ticket-row { display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
-        .ticket-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-        .ticket-row span { color: var(--text-muted); }
-        .ticket-row strong { color: var(--text-main); text-align: right; }
-        .pnr-highlight { color: var(--primary-accent); font-weight: bold; }
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
 
-        .warning-box { background: rgba(255, 107, 107, 0.1); border: 1px solid rgba(255, 107, 107, 0.3); border-radius: 10px; padding: 15px; margin-bottom: 25px; display: flex; gap: 15px; align-items: flex-start; }
-        .warning-icon { font-size: 20px; color: var(--danger-color); }
-        .warning-text h4 { color: var(--danger-color); margin-bottom: 5px; font-size: 15px; }
-        .warning-text p { font-size: 13px; color: #ccc; line-height: 1.5; }
+        nav a {
+            position: relative;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: #e6dee1;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
 
-        .refund-amount-box { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.6); padding: 15px 20px; border-radius: 10px; margin-bottom: 25px; border-left: 4px solid var(--success-color); }
-        .refund-amount-box span { font-size: 14px; color: var(--text-muted); }
-        .refund-amount-box strong { font-size: 24px; color: var(--text-main); }
+        nav a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: var(--primary-accent);
+            transition: width 0.25s ease;
+        }
 
-        .agreement-group { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 25px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
-        .action-buttons { display: flex; gap: 15px; }
-        .btn { flex: 1; padding: 16px; font-size: 15px; font-weight: bold; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; text-align: center; border: none; text-decoration: none; }
-        .btn-cancel { background: transparent; color: var(--text-main); border: 2px solid #555; }
-        .btn-cancel:hover { background: rgba(255,255,255,0.05); border-color: #888; }
-        .btn-danger { background: var(--danger-color); color: var(--pure-black); }
-        .btn-danger:hover { background: #FF8A8A; transform: translateY(-2px); box-shadow: 0 10px 25px var(--danger-glow); }
+        nav a:hover,
+        nav a.active {
+            color: var(--primary-accent);
+        }
 
-        .success-section { background: var(--card-bg); border: 1px solid var(--success-color); padding: 60px 40px; border-radius: 20px; box-shadow: 0 15px 40px var(--success-glow); backdrop-filter: blur(12px); width: 100%; max-width: 550px; text-align: center; display: none; flex-direction: column; align-items: center; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .success-icon { width: 80px; height: 80px; background: rgba(46, 204, 113, 0.15); border: 3px solid var(--success-color); color: var(--success-color); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 40px; margin-bottom: 25px; box-shadow: 0 0 25px var(--success-glow); }
-        .success-section h2 { font-size: 26px; color: var(--text-main); margin-bottom: 15px; line-height: 1.4; }
-        .success-section p { font-size: 15px; color: var(--text-muted); margin-bottom: 30px; line-height: 1.6; }
-        .inline-logo { font-size: 24px; font-weight: 900; color: var(--pure-black); text-decoration: none; letter-spacing: 1px; text-transform: uppercase; -webkit-text-stroke: 1px var(--primary-accent); text-shadow: 0 0 10px var(--accent-glow); transition: all 0.3s ease; display: inline-block; margin-left: 5px; vertical-align: baseline; position: relative; top: 3px; }
-        .inline-logo:hover { color: var(--primary-accent); transform: scale(1.05) translateY(-2px); text-shadow: 0 0 20px var(--accent-glow); }
+        nav a:hover::after,
+        nav a.active::after {
+            width: 100%;
+        }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
-        @media (max-width: 600px) { .action-buttons { flex-direction: column-reverse; } }
+        /* ANA ALAN */
+        main {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 38px 20px 58px;
+        }
+
+        .glass-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--danger);
+            border-radius: 18px;
+            padding: 34px 36px 32px;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .card-header h1 {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 27px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .card-header p {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 14px;
+            color: #c2b4b8;
+        }
+
+        /* BİLDİRİM KUTUSU */
+        .status-msg {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            margin-bottom: 18px;
+            border: 1px solid transparent;
+            text-align: center;
+        }
+
+        .status-msg.show {
+            display: block;
+        }
+
+        .status-msg.error {
+            background: rgba(255, 107, 107, 0.14);
+            border-color: rgba(255, 107, 107, 0.48);
+            color: #ff9c9c;
+        }
+
+        .status-msg.warning {
+            background: rgba(255, 193, 7, 0.14);
+            border-color: rgba(255, 193, 7, 0.45);
+            color: #ffe082;
+        }
+
+        .status-msg.success {
+            background: rgba(46, 204, 113, 0.14);
+            border-color: rgba(46, 204, 113, 0.48);
+            color: #7bed9f;
+        }
+
+        /* BİLET ÖZET KUTUSU */
+        .ticket-summary {
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 14.5px;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: var(--text-muted);
+        }
+
+        .summary-value {
+            color: var(--text-main);
+            font-weight: 700;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .status-active {
+            color: var(--success);
+        }
+
+        .status-refunded {
+            color: var(--danger);
+        }
+
+        /* İADE KOŞUL KUTUSU */
+        .policy-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(120, 42, 42, 0.24);
+            border: 1px solid rgba(255, 107, 107, 0.34);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+
+        .policy-box.partial {
+            background: rgba(140, 100, 20, 0.22);
+            border-color: rgba(255, 193, 7, 0.4);
+        }
+
+        .policy-icon {
+            color: var(--danger);
+            font-size: 18px;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+
+        .policy-box.partial .policy-icon {
+            color: #ffd166;
+        }
+
+        .policy-title {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ff8787;
+            margin-bottom: 5px;
+        }
+
+        .policy-box.partial .policy-title {
+            color: #ffe082;
+        }
+
+        .policy-text {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 13px;
+            color: #d7c7cb;
+            line-height: 1.5;
+        }
+
+        /* TUTAR ŞERİDİ */
+        .amount-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 4px solid var(--success);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+
+        .amount-label {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 15px;
+            color: #d5c7cb;
+        }
+
+        .amount-value {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-align: right;
+        }
+
+        .amount-value.muted-note {
+            font-size: 15px;
+            color: #a9f0c4;
+            font-weight: 700;
+        }
+
+        /* ONAY KUTUSU */
+        .confirm-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 22px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 13px;
+            color: #d4c5c9;
+            line-height: 1.45;
+            cursor: pointer;
+        }
+
+        .confirm-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: var(--danger);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* BUTONLAR */
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .btn-cancel-nav {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        .btn-cancel-nav:hover {
+            border-color: var(--primary-accent);
+            color: var(--primary-accent);
+        }
+
+        .btn-confirm-refund {
+            background: var(--danger-soft);
+            border: none;
+            color: #150b0d;
+        }
+
+        .btn-confirm-refund:hover:not(:disabled) {
+            background: var(--danger);
+            box-shadow: 0 0 18px rgba(255, 107, 107, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-confirm-refund:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        /* BAŞARI EKRANI */
+        #successSection {
+            display: none;
+            text-align: center;
+            padding: 12px 6px 6px;
+        }
+
+        .success-circle {
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: rgba(46, 204, 113, 0.16);
+            border: 2px solid var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--success);
+            box-shadow: 0 0 24px rgba(46, 204, 113, 0.35);
+        }
+
+        #successSection h2 {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 23px;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        #successSection p {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 14px;
+            color: #d7c7cb;
+            line-height: 1.55;
+            margin-bottom: 24px;
+        }
+
+        .btn-primary-link {
+            width: 100%;
+            background: var(--primary-accent);
+            border: none;
+            color: #0e0a0c;
+        }
+
+        .btn-primary-link:hover {
+            box-shadow: 0 0 18px rgba(255, 182, 193, 0.55);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 14px 20px;
+            }
+            .logo {
+                font-size: 26px;
+            }
+            nav {
+                gap: 16px;
+            }
+            .glass-card {
+                padding: 26px 20px;
+            }
+            .button-row {
+                grid-template-columns: 1fr;
+            }
+            .amount-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+        }
     </style>
 </head>
 <body>
-
     <header>
-        <a href="index.html" class="logo">BiletBul</a>
-        <div class="header-links">
+        <a href="index.html" class="logo" title="Ana Sayfaya Dön">BİLETBUL</a>
+        <nav class="nav-links">
             <a href="sorgula.html">Seyahat Sorgula</a>
             <a href="login.html">Üye Girişi</a>
-        </div>
+        </nav>
     </header>
 
-    <div class="container">
-        
-        <div class="refund-card" id="refundCard">
-            <h2>Bilet İptal / İade</h2>
-            <p class="subtitle">Aşağıdaki biletiniz için iade işlemi başlatıyorsunuz.</p>
+    <main>
+        <section class="glass-card">
+            <!-- İADE FORMU -->
+            <div id="refundSection">
+                <div class="card-header">
+                    <h1>Bilet İptal / İade</h1>
+                    <p>Aşağıdaki biletiniz için iade işlemi başlatıyorsunuz.</p>
+                </div>
 
-            <div class="ticket-summary">
-                <div class="ticket-row"><span>Yolcu:</span> <strong id="detayYolcu">Yükleniyor...</strong></div>
-                <div class="ticket-row"><span>PNR Kodu:</span> <strong class="pnr-highlight" id="detayPNR">-</strong></div>
-                <div class="ticket-row"><span>Güzergah:</span> <strong id="detayGuzergah">-</strong></div>
-                <div class="ticket-row"><span>Tarih:</span> <strong id="detayTarih">-</strong></div>
+                <div id="statusMsg" class="status-msg" role="alert"></div>
+
+                <div class="ticket-summary">
+                    <div class="summary-row">
+                        <span class="summary-label">Yolcu:</span>
+                        <span id="resYolcu" class="summary-value">Yükleniyor...</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">PNR Kodu:</span>
+                        <span id="resPnr" class="summary-value">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Firma:</span>
+                        <span id="resFirma" class="summary-value">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Güzergah:</span>
+                        <span id="resGuzergah" class="summary-value">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Tarih / Saat:</span>
+                        <span id="resTarih" class="summary-value">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Koltuk:</span>
+                        <span id="resKoltuk" class="summary-value">-</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Durum:</span>
+                        <span id="resDurum" class="summary-value">-</span>
+                    </div>
+                </div>
+
+                <div id="policyBox" class="policy-box">
+                    <span class="policy-icon" aria-hidden="true">&#9888;</span>
+                    <div>
+                        <div id="policyTitle" class="policy-title">Kesintisiz İade Hakkı</div>
+                        <p id="policyText" class="policy-text">
+                            Seferinize 24 saatten fazla süre kaldığı için herhangi bir kesinti uygulanmayacaktır. Bilet tutarınız bankanıza bağlı olarak 1-3 iş günü içerisinde ödeme yaptığınız karta iade edilir.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="amount-bar">
+                    <span class="amount-label">İade Edilecek Tutar:</span>
+                    <span id="resTutar" class="amount-value">-</span>
+                </div>
+
+                <form id="refundForm">
+                    <label class="confirm-row" for="onayCheckbox">
+                        <input type="checkbox" id="onayCheckbox">
+                        <span>İade koşullarını okudum, biletin iptal edilmesini onaylıyorum. Bu işlem geri alınamaz.</span>
+                    </label>
+
+                    <div class="button-row">
+                        <a href="sorgula.html" class="btn btn-cancel-nav">VAZGEÇ</a>
+                        <button type="submit" id="iptalBtn" class="btn btn-confirm-refund" disabled>BİLETİ İPTAL ET</button>
+                    </div>
+                </form>
             </div>
 
-            <div class="warning-box">
-                <div class="warning-icon">⚠</div>
-                <div class="warning-text">
-                    <h4>Kesintisiz İade Hakkı</h4>
-                    <p>Seferinize 24 saatten fazla süre kaldığı için herhangi bir kesinti uygulanmayacaktır. Bilet tutarınız bankanıza bağlı olarak 1-3 iş günü içerisinde ödeme yaptığınız karta iade edilir.</p>
+            <!-- BAŞARI EKRANI -->
+            <div id="successSection">
+                <div class="success-circle" aria-hidden="true">&#10003;</div>
+                <h2>İptal ve İade Tamamlandı</h2>
+                <p id="successText">Biletiniz başarıyla iptal edildi ve ücret iadesi başlatıldı.</p>
+                <div class="button-row">
+                    <a href="sorgula.html" class="btn btn-cancel-nav">Bilet Sorgula</a>
+                    <a href="index.html" class="btn btn-primary-link">Ana Sayfaya Dön</a>
                 </div>
             </div>
-
-            <div class="refund-amount-box">
-                <span>İade Edilecek Tutar:</span>
-                <strong id="detayFiyat">0,00 ₺</strong>
-            </div>
-
-            <form id="refundForm">
-                <label class="agreement-group">
-                    <input type="checkbox" required style="width: 16px; height: 16px; accent-color: var(--danger-color); margin-top: 2px;">
-                    <span>İade koşullarını okudum, biletin iptal edilmesini onaylıyorum. Bu işlem <b>geri alınamaz</b>.</span>
-                </label>
-
-                <div class="action-buttons">
-                    <a href="sorgula.html" class="btn btn-cancel">Vazgeç</a>
-                    <button type="submit" id="btnIptal" class="btn btn-danger">Bileti İptal Et</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="success-section" id="successSection">
-            <div class="success-icon">✔</div>
-            <h2>İade İşlemi Başarılı!</h2>
-            <p style="margin-bottom: 25px;"><b id="successPnr"></b> numaralı biletiniz iptal edilmiştir. <br> <span id="successFiyat"></span> tutarındaki ödemeniz bankanıza iletilmiştir, birkaç gün içinde ekstrenize yansıyacaktır.</p>
-            
-            <p style="font-size: 18px; color: var(--text-muted); margin-bottom: 5px;">Ana Sayfaya Dön:</p>
-            <p style="font-size: 18px; color: var(--text-muted);">Yeni <a href="index.html" class="inline-logo">BiletBul</a></p>
-        </div>
-
-    </div>
+        </section>
+    </main>
 
     <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        const pnr = urlParams.get('pnr');
-        let iadeTutari = "";
+        let aktifBiletId = '';
+        let aktifPnr = '';
+        let biletYuklendi = false;
+        let zatenIade = false;
 
-        // SAYFA YÜKLENDİĞİNDE BİLGİLERİ GETİR
-        document.addEventListener('DOMContentLoaded', async () => {
+        function showStatus(message, type = 'error') {
+            const box = document.getElementById('statusMsg');
+            box.textContent = message;
+            box.className = `status-msg show ${type}`;
+        }
+
+        function clearStatus() {
+            const box = document.getElementById('statusMsg');
+            box.textContent = '';
+            box.className = 'status-msg';
+        }
+
+        function cleanValue(val) {
+            if (val === null || val === undefined) return '';
+            const str = String(val).trim();
+            if (!str) return '';
+            const lower = str.toLowerCase();
+            if (lower === 'undefined' || lower === 'null') return '';
+            return str;
+        }
+
+        function sanitizeText(val) {
+            return cleanValue(val)
+                .replace(/\bundefined\b/gi, '')
+                .replace(/\bnull\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getRawField(obj, keys) {
+            if (!obj || typeof obj !== 'object') return undefined;
+            const lowerMap = {};
+            Object.keys(obj).forEach((k) => {
+                lowerMap[k.toLowerCase()] = obj[k];
+            });
+            for (const key of keys) {
+                if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined && obj[key] !== null) {
+                    return obj[key];
+                }
+                const lv = lowerMap[key.toLowerCase()];
+                if (lv !== undefined && lv !== null) {
+                    return lv;
+                }
+            }
+            return undefined;
+        }
+
+        function getField(obj, keys) {
+            const raw = getRawField(obj, keys);
+            return raw === undefined ? '' : cleanValue(raw);
+        }
+
+        function formatDate(val) {
+            const str = cleanValue(val);
+            if (!str) return '';
+            if (/^\d{2}\.\d{2}\.\d{4}$/.test(str)) return str;
+            const iso = str.split('T')[0];
+            const parts = iso.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}.${parts[1]}.${parts[0]}`;
+            }
+            return str;
+        }
+
+        function formatTime(val) {
+            const str = cleanValue(val);
+            if (!str) return '';
+            const match = str.match(/(\d{2}:\d{2})/);
+            return match ? match[1] : str;
+        }
+
+        function formatMoney(val) {
+            const str = cleanValue(val);
+            if (!str) return '';
+            const normalized = str.replace(/[^\d.,-]/g, '').replace(',', '.');
+            const num = Number(normalized);
+            if (Number.isNaN(num)) return '';
+            return num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function parseSeferDateTime(tarihStr, saatStr) {
+            if (!tarihStr) return null;
+            let y, m, d;
+            const trMatch = tarihStr.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+            const isoMatch = tarihStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+            if (trMatch) {
+                d = Number(trMatch[1]);
+                m = Number(trMatch[2]);
+                y = Number(trMatch[3]);
+            } else if (isoMatch) {
+                y = Number(isoMatch[1]);
+                m = Number(isoMatch[2]);
+                d = Number(isoMatch[3]);
+            } else {
+                return null;
+            }
+            let hh = 0;
+            let mm = 0;
+            const timeMatch = (saatStr || tarihStr).match(/(\d{2}):(\d{2})/);
+            if (timeMatch) {
+                hh = Number(timeMatch[1]);
+                mm = Number(timeMatch[2]);
+            }
+            return new Date(y, m - 1, d, hh, mm, 0);
+        }
+
+        function butonDurumunuGuncelle() {
+            const checkbox = document.getElementById('onayCheckbox');
+            const btn = document.getElementById('iptalBtn');
+            btn.disabled = !(biletYuklendi && !zatenIade && aktifBiletId && checkbox.checked);
+        }
+
+        function biletAlanlariniCoz(b, fallbackPnr = '') {
+            let yolcu = sanitizeText(getField(b, [
+                'ad_soyad', 'yolcu_ad_soyad', 'yolcu_adi_soyadi', 'yolcu_ad',
+                'yolcu', 'musteri', 'musteri_adi', 'adSoyad', 'yolcuAdi',
+                'isim_soyisim', 'full_name', 'fullName', 'ad_soy_ad'
+            ]));
+            if (!yolcu) {
+                const ad = sanitizeText(getField(b, ['ad', 'yolcu_adi', 'adi', 'isim', 'first_name', 'yolcuAd']));
+                const soyad = sanitizeText(getField(b, ['soy_ad', 'soyad', 'yolcu_soyad', 'yolcu_soyadi', 'soyadi', 'last_name', 'yolcuSoyad']));
+                yolcu = [ad, soyad].filter(Boolean).join(' ');
+            }
+
+            const pnr = getField(b, ['pnr_kodu', 'pnr', 'bilet_id', 'pnrKodu', 'biletId']) || fallbackPnr;
+            const biletId = getField(b, ['bilet_id', 'biletId', 'pnr_kodu', 'pnr', 'pnrKodu']) || fallbackPnr;
+            const firma = sanitizeText(getField(b, ['firma_adi', 'firma', 'otobus_firma', 'firmaAdi', 'sirket_adi']));
+
+            let guzergah = sanitizeText(getField(b, ['guzergah', 'guzergah_adi', 'rota', 'route']))
+                .replace(/^[\s→>-]+|[\s→>-]+$/g, '')
+                .trim();
+            if (!guzergah) {
+                const kalkis = sanitizeText(getField(b, ['kalkis_sehri', 'kalkis', 'nereden', 'kalkis_yeri', 'kalkis_il', 'binis_yeri', 'kalkis_sehir']));
+                const varis = sanitizeText(getField(b, ['varis_sehri', 'varis', 'nereye', 'varis_yeri', 'varis_il', 'inis_yeri', 'varis_sehir']));
+                if (kalkis && varis) guzergah = `${kalkis} → ${varis}`;
+                else guzergah = kalkis || varis;
+            }
+
+            const birlesikTarih = sanitizeText(getField(b, ['tarih_saat', 'sefer_zamani', 'tarihSaat']));
+            const tarih = formatDate(getField(b, ['sefer_tarihi', 'tarih', 'kalkis_tarihi', 'seferTarihi', 'date']));
+            const saat = formatTime(getField(b, ['kalkis_saati', 'saat', 'sefer_saati', 'kalkisSaati', 'time']));
+            const tarihSaat = birlesikTarih || [tarih, saat].filter(Boolean).join(' - ');
+
+            const koltuk = getField(b, ['koltuk_no', 'koltuk', 'koltukNo', 'koltuk_numarasi', 'seat_no']);
+            const tutarRaw = getField(b, [
+                'fiyat', 'bilet_fiyati', 'sefer_fiyati', 'ucret', 'tutar',
+                'odenen_tutar', 'toplam_tutar', 'iade_tutari', 'miktar', 'price', 'amount'
+            ]);
+            const tutar = formatMoney(tutarRaw);
+
+            const rawDurum = getRawField(b, [
+                'durum', 'bilet_durumu', 'odeme_durumu', 'biletDurumu',
+                'odemeDurumu', 'islem_durumu', 'satis_durumu', 'status'
+            ]);
+            let durum = '';
+            if (typeof rawDurum === 'boolean') {
+                durum = rawDurum ? 'Aktif' : 'İade Edildi';
+            } else if (rawDurum !== undefined) {
+                durum = sanitizeText(rawDurum);
+                if (durum === '1') durum = 'Aktif';
+                if (durum === '0') durum = 'İade Edildi';
+            }
+            if (!durum) {
+                const iadeBelirtisi = getField(b, ['iade_id', 'iade_tarihi', 'iptal_tarihi']);
+                const iptalFlag = getRawField(b, ['iptal_mi', 'iade_mi']);
+                durum = (iadeBelirtisi || iptalFlag === true || iptalFlag === 1) ? 'İade Edildi' : 'Aktif';
+            }
+
+            const durumLower = durum.toLocaleLowerCase('tr');
+            const isIade = durumLower.includes('iade') || durumLower.includes('iptal');
+
+            return { yolcu, pnr, biletId, firma, guzergah, tarih, saat, tarihSaat, koltuk, tutar, durum, isIade };
+        }
+
+        function biletiEkranaBas(info) {
+            aktifBiletId = info.biletId || info.pnr;
+            aktifPnr = info.pnr || info.biletId;
+            biletYuklendi = true;
+            zatenIade = info.isIade;
+
+            document.getElementById('resYolcu').textContent = info.yolcu || '-';
+            document.getElementById('resPnr').textContent = info.pnr || '-';
+            document.getElementById('resFirma').textContent = info.firma || '-';
+            document.getElementById('resGuzergah').textContent = info.guzergah || '-';
+            document.getElementById('resTarih').textContent = info.tarihSaat || '-';
+            document.getElementById('resKoltuk').textContent = info.koltuk || '-';
+
+            const durumEl = document.getElementById('resDurum');
+            durumEl.textContent = info.durum;
+            durumEl.className = `summary-value ${info.isIade ? 'status-refunded' : 'status-active'}`;
+
+            const tutarEl = document.getElementById('resTutar');
+            if (info.tutar) {
+                tutarEl.textContent = info.tutar;
+                tutarEl.className = 'amount-value';
+            } else {
+                tutarEl.textContent = 'Tam Ücret İadesi';
+                tutarEl.className = 'amount-value muted-note';
+            }
+
+            // Sefer süresine göre bilgi metni
+            const seferDt = parseSeferDateTime(info.tarih || info.tarihSaat, info.saat);
+            const policyBox = document.getElementById('policyBox');
+            const policyTitle = document.getElementById('policyTitle');
+            const policyText = document.getElementById('policyText');
+
+            if (seferDt && !Number.isNaN(seferDt.getTime())) {
+                const kalanSaat = (seferDt.getTime() - Date.now()) / (1000 * 60 * 60);
+                if (kalanSaat < 24 && kalanSaat > 0) {
+                    policyBox.className = 'policy-box partial';
+                    policyTitle.textContent = 'Sefer Saati Yaklaşıyor';
+                    policyText.textContent = 'Seferinize 24 saatten az süre kaldı. İptal onaylandığında koltuğunuz satışa açılır ve iade işlemi bilet kurallarına göre bankanıza 1-3 iş günü içerisinde yansıtılır.';
+                } else if (kalanSaat <= 0) {
+                    policyBox.className = 'policy-box partial';
+                    policyTitle.textContent = 'Sefer Tarihi Geçmiş Görünüyor';
+                    policyText.textContent = 'Bu seferin kalkış zamanı geçmiş görünüyor. Yine de iptal işlemini denerseniz sunucu kurallarına göre sonuç döndürülecektir.';
+                }
+            }
+
+            if (info.isIade) {
+                showStatus('Bu bilet daha önce iptal/iade edilmiş. Tekrar iade işlemi yapılamaz.', 'warning');
+                document.getElementById('onayCheckbox').disabled = true;
+            }
+
+            butonDurumunuGuncelle();
+        }
+
+        function biletObjesiniCikar(data) {
+            if (!data || typeof data !== 'object') return null;
+            let obj = data.bilet ?? data.ticket ?? data.data ?? data.kayit ?? data.sonuc ?? null;
+            if (Array.isArray(obj)) obj = obj[0] || null;
+            if (!obj && (data.pnr_kodu || data.bilet_id || data.ad_soyad || data.firma_adi || data.kalkis_sehri)) {
+                obj = data;
+            }
+            return obj;
+        }
+
+        async function sorgulaIleGetir(pnr, iletisim) {
+            if (!pnr || !iletisim) return null;
+            try {
+                let res = await fetch('/api/sorgula', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        pnr,
+                        bilet_id: pnr,
+                        pnr_kodu: pnr,
+                        iletisim,
+                        telefon: iletisim,
+                        e_mail: iletisim
+                    })
+                });
+
+                const contentType = res.headers.get('content-type') || '';
+                if (res.status === 405 || (res.status === 404 && !contentType.includes('application/json'))) {
+                    const params = new URLSearchParams({ pnr, bilet_id: pnr, iletisim });
+                    res = await fetch(`/api/sorgula?${params.toString()}`, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                }
+
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (!data.success) return null;
+                return biletObjesiniCikar(data);
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function detayIleGetir(pnr) {
+            if (!pnr) return null;
+            try {
+                const res = await fetch(`/api/bilet-detay/${encodeURIComponent(pnr)}`, {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (!data.success) return null;
+                return biletObjesiniCikar(data);
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function bilgileriBirlestir(birincil, ikincil) {
+            const out = { ...(ikincil || {}) };
+            if (birincil && typeof birincil === 'object') {
+                Object.keys(birincil).forEach((k) => {
+                    const val = birincil[k];
+                    if (val !== undefined && val !== null && String(val).trim() !== '' && String(val).toLowerCase() !== 'undefined') {
+                        out[k] = val;
+                    }
+                });
+            }
+            return out;
+        }
+
+        async function biletiYukle() {
+            const params = new URLSearchParams(window.location.search);
+            const pnr = (params.get('pnr') || params.get('bilet_id') || '').trim();
+            const iletisim = (params.get('iletisim') || params.get('email') || params.get('telefon') || '').trim();
+
             if (!pnr) {
-                alert("Geçersiz işlem! Lütfen biletinizi sorgulayıp gelin.");
-                window.location.href = "sorgula.html";
+                document.getElementById('resYolcu').textContent = '-';
+                showStatus('İade edilecek bilet bilgisi bulunamadı. Lütfen Seyahat Sorgula sayfasından tekrar bilet seçiniz.', 'error');
                 return;
             }
 
-            try {
-                const response = await fetch(`http://localhost:3000/api/bilet-detay/${pnr}`);
-                const data = await response.json();
+            document.getElementById('resPnr').textContent = pnr;
 
-                if (data.success) {
-                    document.getElementById('detayPNR').innerText = data.bilet.bilet_id;
-                    document.getElementById('detayYolcu').innerText = data.bilet.yolcu;
-                    document.getElementById('detayGuzergah').innerText = data.bilet.guzergah;
-                    document.getElementById('detayFiyat').innerText = data.bilet.fiyat + " ₺";
-                    
-                    iadeTutari = data.bilet.fiyat + " ₺";
+            // 1) Önce çalışan /api/sorgula ile çek; 2) Fiyat/detay için sessizce /api/bilet-detay dene
+            let sorgulaObj = await sorgulaIleGetir(pnr, iletisim);
+            let detayObj = null;
 
-                    const tarih = new Date(data.bilet.sefer_tarihi).toLocaleDateString('tr-TR');
-                    document.getElementById('detayTarih').innerText = tarih;
-                } else {
-                    alert("Bilet bilgisine ulaşılamadı.");
-                    window.location.href = "sorgula.html";
-                }
-            } catch (err) {
-                console.error(err);
-                alert("Sunucu hatası.");
+            const sorgulaInfo = sorgulaObj ? biletAlanlariniCoz(sorgulaObj, pnr) : null;
+            if (!sorgulaObj || !sorgulaInfo.tutar) {
+                detayObj = await detayIleGetir(pnr);
             }
-        });
 
-        // İPTAL BUTONUNA BASILDIĞINDA
-        document.getElementById('refundForm').addEventListener('submit', async function(e) {
-            e.preventDefault(); 
-            
-            const btn = document.getElementById('btnIptal');
-            btn.innerHTML = "İşleniyor...";
-            btn.disabled = true;
-
-            try {
-                const response = await fetch('http://localhost:3000/api/iade-et', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pnr: pnr })
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    // İade kartını gizle, başarı ekranını göster
-                    document.getElementById('refundCard').style.display = 'none';
-                    document.getElementById('successPnr').innerText = pnr;
-                    document.getElementById('successFiyat').innerText = iadeTutari;
-                    document.getElementById('successSection').style.display = 'flex';
-                } else {
-                    alert("İptal işlemi sırasında hata oluştu!");
-                    btn.innerHTML = "Bileti İptal Et";
-                    btn.disabled = false;
-                }
-            } catch (err) {
-                alert("Sunucu bağlantı hatası!");
-                btn.innerHTML = "Bileti İptal Et";
-                btn.disabled = false;
+            if (!sorgulaObj && !detayObj) {
+                document.getElementById('resYolcu').textContent = 'Bulunamadı';
+                showStatus(
+                    iletisim
+                        ? 'Bilet detayları sunucudan yüklenemedi. Lütfen Seyahat Sorgula sayfasından tekrar deneyiniz.'
+                        : 'Bilet detaylarını doğrulamak için lütfen Seyahat Sorgula sayfasından PNR ve iletişim bilginizle geliniz.',
+                    'error'
+                );
+                return;
             }
+
+            const birlesik = bilgileriBirlestir(sorgulaObj, detayObj);
+            const info = biletAlanlariniCoz(birlesik, pnr);
+            biletiEkranaBas(info);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const onayCheckbox = document.getElementById('onayCheckbox');
+            const refundForm = document.getElementById('refundForm');
+            const iptalBtn = document.getElementById('iptalBtn');
+
+            onayCheckbox.addEventListener('change', butonDurumunuGuncelle);
+
+            refundForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearStatus();
+
+                if (!onayCheckbox.checked) {
+                    showStatus('Lütfen devam etmek için iade koşullarını onaylayın.', 'warning');
+                    return;
+                }
+
+                if (!aktifBiletId || zatenIade) return;
+
+                iptalBtn.disabled = true;
+                iptalBtn.textContent = 'İŞLENİYOR...';
+
+                try {
+                    const res = await fetch('/api/iade-et', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({
+                            bilet_id: Number(aktifBiletId) || aktifBiletId,
+                            pnr: String(aktifPnr || aktifBiletId),
+                            pnr_kodu: String(aktifPnr || aktifBiletId)
+                        })
+                    });
+
+                    let data = {};
+                    try {
+                        data = await res.json();
+                    } catch (_) {
+                        throw new Error('Sunucudan geçersiz yanıt alındı.');
+                    }
+
+                    if (!res.ok || !data.success) {
+                        showStatus(data.message || 'İptal işlemi sırasında bir hata oluştu.', 'error');
+                        iptalBtn.textContent = 'BİLETİ İPTAL ET';
+                        butonDurumunuGuncelle();
+                        return;
+                    }
+
+                    document.getElementById('successText').textContent =
+                        data.message || 'Biletiniz başarıyla iptal edildi ve ücret iadesi başlatıldı.';
+                    document.getElementById('refundSection').style.display = 'none';
+                    document.getElementById('successSection').style.display = 'block';
+                } catch (err) {
+                    console.error('İade hatası:', err);
+                    showStatus('Sunucuya bağlanılamadı. Node.js sunucusunun çalıştığından emin olun.', 'error');
+                    iptalBtn.textContent = 'BİLETİ İPTAL ET';
+                    butonDurumunuGuncelle();
+                }
+            });
+
+            biletiYukle();
         });
     </script>
-
-</body>
-<script src="session-ui.js"></script>
+    <script src="session-ui.js"></script>
 </body>
 </html>
