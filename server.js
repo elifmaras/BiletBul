@@ -18,6 +18,8 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
         maxAge: 3 * 60 * 60 * 1000 // Varsayılan 3 saat
     }
 }));
@@ -93,7 +95,11 @@ async function mevcutSifreleriHashle() {
 
 // ROL BAZLI YETKİLENDİRME MIDDLEWARE'LERİ
 function firmaYetkilisiKontrol(req, res, next) {
-    if (req.session && req.session.user && req.session.user.rol === 'FIRMA_SAHIBI') {
+    if (
+        req.session &&
+        req.session.user &&
+        (req.session.user.rol === 'FIRMA_SAHIBI' || req.session.user.rol === 'FIRMA_YETKILISI')
+    ) {
         return next();
     }
     return res.status(403).json({ success: false, message: 'Bu işlem için Firma Yetkilisi girişi gereklidir.' });
@@ -112,7 +118,13 @@ function adminKontrol(req, res, next) {
 
 app.get('/api/oturum-bilgisi', (req, res) => {
     if (req.session && req.session.user) {
-        return res.json({ loggedIn: true, user: req.session.user });
+        return res.json({
+            loggedIn: true,
+            rol: req.session.user.rol,
+            role: req.session.user.rol,
+            user: req.session.user,
+            yetkili: req.session.user.rol === 'FIRMA_SAHIBI' ? req.session.user : undefined
+        });
     }
     return res.json({ loggedIn: false });
 });
@@ -168,11 +180,16 @@ app.post('/api/login', async (req, res) => {
         return res.status(400).json({ success: false, message: 'E-posta ve şifre zorunludur.' });
     }
 
+    const temizEmail = email.trim();
+    // loginType gönderilmediyse e-posta uzantısından rolü otomatik algıla
+    const hedefRol = loginType || (temizEmail.toLowerCase().endsWith('@biletbul.com') ? 'firma' : 'yolcu');
+
     try {
         const pool = await sql.connect(dbConfig);
 
-        if (loginType === 'firma') {
-            if (!email.toLowerCase().endsWith('@biletbul.com')) {
+        // 1) FİRMA YETKİLİSİ GİRİŞİ
+        if (hedefRol === 'firma') {
+            if (!temizEmail.toLowerCase().endsWith('@biletbul.com')) {
                 return res.status(400).json({
                     success: false,
                     message: 'Firma yetkilisi girişi için @biletbul.com uzantılı e-posta zorunludur.'
@@ -180,12 +197,12 @@ app.post('/api/login', async (req, res) => {
             }
 
             const result = await pool.request()
-                .input('email', sql.VarChar, email.trim())
+                .input('email', sql.VarChar, temizEmail)
                 .query(`
                     SELECT fy.yetkili_id, fy.ad, fy.soy_ad, fy.e_mail, fy.sifre, fy.firma_id, f.firma_adi
                     FROM Firma_Yetkilisi fy
                     INNER JOIN Firma f ON fy.firma_id = f.firma_id
-                    WHERE fy.e_mail = @email
+                    WHERE LOWER(fy.e_mail) = LOWER(@email)
                 `);
 
             if (result.recordset.length === 0) {
@@ -215,21 +232,29 @@ app.post('/api/login', async (req, res) => {
                 req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
             }
 
-            return res.json({
-                success: true,
-                rol: 'FIRMA_SAHIBI',
-                user: req.session.user,
-                redirect: 'firma-panel.html'
+            return req.session.save((err) => {
+                if (err) {
+                    console.error('Oturum kaydetme hatası:', err);
+                    return res.status(500).json({ success: false, message: 'Oturum başlatılamadı.' });
+                }
+                return res.json({
+                    success: true,
+                    rol: 'FIRMA_SAHIBI',
+                    role: 'FIRMA_SAHIBI',
+                    user: req.session.user,
+                    redirect: 'firma-panel.html'
+                });
             });
         }
 
-        if (loginType === 'admin') {
+        // 2) SİSTEM YÖNETİCİSİ GİRİŞİ
+        if (hedefRol === 'admin') {
             const result = await pool.request()
-                .input('email', sql.VarChar, email.trim())
+                .input('email', sql.VarChar, temizEmail)
                 .query(`
                     SELECT admin_id, ad, soy_ad, e_mail, sifre
                     FROM Sistem_Yoneticisi
-                    WHERE e_mail = @email
+                    WHERE LOWER(e_mail) = LOWER(@email)
                 `);
 
             if (result.recordset.length === 0) {
@@ -257,21 +282,27 @@ app.post('/api/login', async (req, res) => {
                 req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
             }
 
-            return res.json({
-                success: true,
-                rol: 'SISTEM_YONETICISI',
-                user: req.session.user,
-                redirect: 'admin-panel.html'
+            return req.session.save((err) => {
+                if (err) {
+                    return res.status(500).json({ success: false, message: 'Oturum başlatılamadı.' });
+                }
+                return res.json({
+                    success: true,
+                    rol: 'SISTEM_YONETICISI',
+                    role: 'SISTEM_YONETICISI',
+                    user: req.session.user,
+                    redirect: 'admin-panel.html'
+                });
             });
         }
 
-        // YOLCU (ÜYE) GİRİŞİ
+        // 3) YOLCU (ÜYE) GİRİŞİ
         const result = await pool.request()
-            .input('email', sql.VarChar, email.trim())
+            .input('email', sql.VarChar, temizEmail)
             .query(`
                 SELECT tc_no, ad, soy_ad, cinsiyet, telefon, e_mail, sifre
                 FROM Yolcu
-                WHERE e_mail = @email
+                WHERE LOWER(e_mail) = LOWER(@email)
             `);
 
         if (result.recordset.length === 0) {
@@ -301,11 +332,17 @@ app.post('/api/login', async (req, res) => {
             req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
         }
 
-        return res.json({
-            success: true,
-            rol: 'YOLCU',
-            user: req.session.user,
-            redirect: 'index.html'
+        return req.session.save((err) => {
+            if (err) {
+                return res.status(500).json({ success: false, message: 'Oturum başlatılamadı.' });
+            }
+            return res.json({
+                success: true,
+                rol: 'YOLCU',
+                role: 'YOLCU',
+                user: req.session.user,
+                redirect: 'index.html'
+            });
         });
     } catch (err) {
         console.error('Giriş hatası:', err);
@@ -343,7 +380,7 @@ app.post('/api/sifre-sifirla-dogrula', async (req, res) => {
                     SELECT fy.e_mail
                     FROM Firma_Yetkilisi fy
                     INNER JOIN Firma f ON fy.firma_id = f.firma_id
-                    WHERE fy.e_mail = @email
+                    WHERE LOWER(fy.e_mail) = LOWER(@email)
                       AND LTRIM(RTRIM(fy.ad + ' ' + fy.soy_ad)) = @ad_soyad
                       AND LTRIM(RTRIM(f.firma_adi)) = @firma_adi
                 `);
@@ -369,7 +406,7 @@ app.post('/api/sifre-sifirla-dogrula', async (req, res) => {
                 .query(`
                     SELECT e_mail
                     FROM Yolcu
-                    WHERE e_mail = @email
+                    WHERE LOWER(e_mail) = LOWER(@email)
                       AND tc_no = @tc_no
                       AND REPLACE(telefon, ' ', '') = @telefon
                 `);
@@ -390,8 +427,6 @@ app.post('/api/sifre-sifirla-dogrula', async (req, res) => {
             code: dogrulamaKodu,
             expiresAt: Date.now() + 5 * 60 * 1000
         };
-
-        console.log(`📧 [Şifre Sıfırlama Kodu] ${temizEmail} -> ${dogrulamaKodu}`);
 
         res.json({
             success: true,
@@ -448,7 +483,7 @@ app.post('/api/sifre-sifirla-tamamla', async (req, res) => {
         await pool.request()
             .input('email', sql.VarChar, resetData.email)
             .input('yeniSifre', sql.VarChar(255), hashedYeniSifre)
-            .query(`UPDATE ${resetData.tablo} SET sifre = @yeniSifre WHERE e_mail = @email`);
+            .query(`UPDATE ${resetData.tablo} SET sifre = @yeniSifre WHERE LOWER(e_mail) = LOWER(@email)`);
 
         const guncellenenEmail = resetData.email;
         const rol = resetData.rol;
@@ -501,7 +536,6 @@ app.get('/api/seferler', async (req, res) => {
     }
 });
 
-// Sefer Detayı ve Dolu Koltuklar (OTOBUS-BİLET.sql gerçek şemasıyla uyumlu)
 app.get('/api/koltuklar/:seferId', async (req, res) => {
     const seferId = parseInt(req.params.seferId, 10);
 
@@ -550,7 +584,6 @@ app.get('/api/koltuklar/:seferId', async (req, res) => {
     }
 });
 
-// İndirim Kuponu Doğrulama
 app.post('/api/kupon-dogrula', async (req, res) => {
     const { kuponKodu, toplamTutar, koltukSayisi } = req.body;
 
@@ -622,7 +655,6 @@ app.post('/api/kupon-dogrula', async (req, res) => {
     }
 });
 
-// Bilet Satın Alma (SP_BiletSatinAl + Bcrypt Doğrulama + Misafir Otomatik Oturum)
 app.post('/api/satin-al', async (req, res) => {
     const { tcNo, ad, soyad, sifre, kartNo, skt, cvc, seferId, koltuklar, kuponKodu } = req.body;
 
@@ -738,7 +770,6 @@ app.post('/api/satin-al', async (req, res) => {
                 .query('UPDATE Kupon SET kullanilan_adet = kullanilan_adet + 1 WHERE kupon_id = @kupon_id');
         }
 
-        // Misafir kullanıcı ödeme yaptıysa oturumu da açık bırak
         if (!req.session.user) {
             req.session.user = {
                 rol: 'YOLCU',
@@ -762,35 +793,43 @@ app.post('/api/satin-al', async (req, res) => {
 });
 
 // ============================================================================
-// 3. BİLET SORGULAMA, ÜYE BİLET GEÇMİŞİ VE İADE İŞLEMLERİ
+// 3. BİLET SORGULAMA (GET + POST) VE ÜYE BİLET GEÇMİŞİ (GET + POST) & İADE
 // ============================================================================
 
-app.get('/api/sorgula', async (req, res) => {
-    const { pnr, iletisim } = req.query;
+async function biletSorgulaHandler(req, res) {
+    const pnr = req.body?.pnr || req.body?.pnrKodu || req.body?.bilet_id ||
+                req.query?.pnr || req.query?.pnrKodu || req.query?.bilet_id;
+    const iletisim = req.body?.iletisim || req.body?.contact || req.body?.email || req.body?.telefon ||
+                     req.query?.iletisim || req.query?.contact || req.query?.email || req.query?.telefon;
 
     if (!pnr || !iletisim) {
-        return res.status(400).json({ success: false, message: 'PNR kodu ve iletişim bilgisi gereklidir.' });
+        return res.status(400).json({ success: false, message: 'PNR kodu ve iletişim bilgisi (telefon veya e-posta) gereklidir.' });
     }
 
-    const biletId = parseInt(pnr.trim().replace(/\D/g, ''), 10);
+    const biletId = parseInt(String(pnr).trim().replace(/\D/g, ''), 10);
     if (isNaN(biletId)) {
         return res.status(400).json({ success: false, message: 'Geçerli bir PNR (Bilet Numarası) giriniz.' });
     }
+
+    const temizIletisim = String(iletisim).trim();
 
     try {
         const pool = await sql.connect(dbConfig);
         const result = await pool.request()
             .input('bilet_id', sql.Int, biletId)
-            .input('iletisim', sql.VarChar, iletisim.trim())
+            .input('iletisim', sql.VarChar, temizIletisim)
             .query(`
                 SELECT
                     b.bilet_id,
                     CAST(b.bilet_id AS VARCHAR(20)) AS pnr_kodu,
                     ISNULL(od.odeme_durumu, 'AKTIF') AS bilet_durumu,
                     b.fiyat AS odenen_tutar,
+                    b.fiyat,
                     k.koltuk_no,
                     y.tc_no, y.ad, y.soy_ad, y.cinsiyet, y.telefon, y.e_mail,
-                    s.sefer_id, s.kalkis_sehri, s.varis_sehri, s.sefer_tarihi, s.kalkis_saati, s.varis_saati,
+                    s.sefer_id, s.kalkis_sehri, s.varis_sehri, s.sefer_tarihi,
+                    CONVERT(VARCHAR(5), s.kalkis_saati, 108) AS kalkis_saati,
+                    CONVERT(VARCHAR(5), s.varis_saati, 108) AS varis_saati,
                     f.firma_adi,
                     o.plaka
                 FROM Bilet b
@@ -801,20 +840,100 @@ app.get('/api/sorgula', async (req, res) => {
                 INNER JOIN Otobus o ON s.sefer_otobus_id = o.otobus_id
                 INNER JOIN Firma f ON o.ot_firma_id = f.firma_id
                 LEFT JOIN Odeme od ON sa.odeme_id = od.odeme_id
-                WHERE b.bilet_id = @bilet_id AND (y.telefon = @iletisim OR y.e_mail = @iletisim)
+                WHERE b.bilet_id = @bilet_id
+                  AND (
+                      REPLACE(y.telefon, ' ', '') = REPLACE(@iletisim, ' ', '')
+                      OR LOWER(LTRIM(RTRIM(y.e_mail))) = LOWER(@iletisim)
+                  )
             `);
 
         if (result.recordset.length === 0) {
-            return res.status(404).json({ success: false, message: 'Girilen bilgilere ait bilet bulunamadı.' });
+            return res.status(404).json({ success: false, message: 'Girilen PNR ve iletişim bilgisine ait bilet bulunamadı.' });
         }
 
-        res.json({ success: true, bilet: result.recordset[0] });
+        const bilet = result.recordset[0];
+        return res.json({
+            success: true,
+            bilet: bilet,
+            biletler: result.recordset
+        });
     } catch (err) {
         console.error('Bilet sorgulama hatası:', err);
-        res.status(500).json({ success: false, message: 'Bilet sorgulanırken hata oluştu.' });
+        return res.status(500).json({ success: false, message: 'Bilet sorgulanırken sunucu hatası oluştu.' });
+    }
+}
+
+app.get('/api/sorgula', biletSorgulaHandler);
+app.post('/api/sorgula', biletSorgulaHandler);
+
+// Üye Biletleri: POST (E-posta + Şifre ile sorgulama)
+app.post('/api/biletlerim', async (req, res) => {
+    const email = req.body?.email || req.body?.e_mail;
+    const sifre = req.body?.sifre || req.body?.password;
+
+    if (!email || !sifre) {
+        return res.status(400).json({ success: false, message: 'Lütfen kayıtlı e-posta adresinizi ve şifrenizi giriniz.' });
+    }
+
+    try {
+        const pool = await sql.connect(dbConfig);
+        const yolcuRes = await pool.request()
+            .input('email', sql.VarChar, email.trim())
+            .query('SELECT tc_no, ad, soy_ad, cinsiyet, telefon, e_mail, sifre FROM Yolcu WHERE LOWER(e_mail) = LOWER(@email)');
+
+        if (yolcuRes.recordset.length === 0) {
+            return res.status(401).json({ success: false, message: 'Bu e-posta adresine kayıtlı üye bulunamadı.' });
+        }
+
+        const yolcu = yolcuRes.recordset[0];
+        const sifreGecerli = await sifreDogrulaVeGuncelle(
+            pool, 'Yolcu', 'tc_no', yolcu.tc_no, sifre, yolcu.sifre
+        );
+
+        if (!sifreGecerli) {
+            return res.status(401).json({ success: false, message: 'Girdiğiniz şifre hatalı!' });
+        }
+
+        const result = await pool.request()
+            .input('tc_no', sql.Char(11), yolcu.tc_no)
+            .query(`
+                SELECT
+                    b.bilet_id,
+                    CAST(b.bilet_id AS VARCHAR(20)) AS pnr_kodu,
+                    ISNULL(od.odeme_durumu, 'AKTIF') AS bilet_durumu,
+                    b.fiyat AS odenen_tutar,
+                    b.fiyat,
+                    k.koltuk_no,
+                    y.ad, y.soy_ad, y.cinsiyet,
+                    s.kalkis_sehri, s.varis_sehri, s.sefer_tarihi,
+                    CONVERT(VARCHAR(5), s.kalkis_saati, 108) AS kalkis_saati,
+                    CONVERT(VARCHAR(5), s.varis_saati, 108) AS varis_saati,
+                    f.firma_adi,
+                    o.plaka
+                FROM Bilet b
+                INNER JOIN Koltuk k ON b.bilet_id = k.bilet_id
+                INNER JOIN Satin_Alir sa ON b.bilet_id = sa.bilet_id
+                INNER JOIN Yolcu y ON sa.tc_no = y.tc_no
+                INNER JOIN Sefer s ON k.sefer_id = s.sefer_id
+                INNER JOIN Otobus o ON s.sefer_otobus_id = o.otobus_id
+                INNER JOIN Firma f ON o.ot_firma_id = f.firma_id
+                LEFT JOIN Odeme od ON sa.odeme_id = od.odeme_id
+                WHERE sa.tc_no = @tc_no
+                ORDER BY s.sefer_tarihi DESC, b.bilet_id DESC
+            `);
+
+        return res.json({
+            success: true,
+            yolcu: { ad: yolcu.ad, soy_ad: yolcu.soy_ad, tc_no: yolcu.tc_no, e_mail: yolcu.e_mail },
+            biletler: result.recordset
+        });
+    } catch (err) {
+        console.error('Üye biletleri sorgulama hatası:', err);
+        return res.status(500).json({ success: false, message: 'Bilet geçmişi getirilirken hata oluştu.' });
     }
 });
 
+// Üye Biletleri: GET (Aktif oturum üzerinden)
 app.get('/api/biletlerim', async (req, res) => {
     if (!req.session || !req.session.user || req.session.user.rol !== 'YOLCU') {
         return res.status(401).json({ success: false, message: 'Oturum açmanız gerekiyor.' });
@@ -830,10 +949,14 @@ app.get('/api/biletlerim', async (req, res) => {
                     CAST(b.bilet_id AS VARCHAR(20)) AS pnr_kodu,
                     ISNULL(od.odeme_durumu, 'AKTIF') AS bilet_durumu,
                     b.fiyat AS odenen_tutar,
+                    b.fiyat,
                     k.koltuk_no,
                     y.ad, y.soy_ad, y.cinsiyet,
-                    s.kalkis_sehri, s.varis_sehri, s.sefer_tarihi, s.kalkis_saati, s.varis_saati,
-                    f.firma_adi
+                    s.kalkis_sehri, s.varis_sehri, s.sefer_tarihi,
+                    CONVERT(VARCHAR(5), s.kalkis_saati, 108) AS kalkis_saati,
+                    CONVERT(VARCHAR(5), s.varis_saati, 108) AS varis_saati,
+                    f.firma_adi,
+                    o.plaka
                 FROM Bilet b
                 INNER JOIN Koltuk k ON b.bilet_id = k.bilet_id
                 INNER JOIN Satin_Alir sa ON b.bilet_id = sa.bilet_id
@@ -900,7 +1023,9 @@ app.get('/api/firma/panel-verileri', firmaYetkilisiKontrol, async (req, res) => 
             .input('firma_id', sql.Int, firmaId)
             .query(`
                 SELECT s.sefer_id, s.kalkis_sehri, s.varis_sehri, s.sefer_tarihi,
-                       s.kalkis_saati, s.varis_saati, s.fiyat,
+                       CONVERT(VARCHAR(5), s.kalkis_saati, 108) AS kalkis_saati,
+                       CONVERT(VARCHAR(5), s.varis_saati, 108) AS varis_saati,
+                       s.fiyat,
                        o.otobus_id, o.plaka, o.total_koltuk_sayisi AS kapasite,
                        (
                            SELECT COUNT(*)
