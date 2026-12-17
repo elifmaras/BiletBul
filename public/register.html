@@ -3,25 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Üye Ol | BiletBul</title>
+    <title>BiletBul | Üye Ol</title>
     <style>
         :root {
-            /* Soft Pastel Pembe Vurgu Renkleri */
-            --primary-accent: #FFB6C1; 
-            --accent-glow: rgba(255, 182, 193, 0.4);
-            
-            /* Başarı/Onay Renkleri */
-            --success-color: #2ecc71;
-            --success-glow: rgba(46, 204, 113, 0.4);
-
+            --primary-accent: #FFB6C1;
+            --accent-glow: rgba(255, 182, 193, 0.72);
             --pure-black: #000000;
-            --card-bg: rgba(20, 20, 20, 0.85);
-            --border-color: #333333;
+            --card-bg: rgba(16, 12, 14, 0.86);
+            --border-color: rgba(255, 182, 193, 0.2);
             --text-main: #FFFFFF;
-            --text-muted: #888888;
+            --text-muted: #9a9095;
+            --danger: #ff6b6b;
+            --success: #2ecc71;
         }
-
-        color-scheme: dark;
 
         * {
             margin: 0;
@@ -31,424 +25,669 @@
         }
 
         body {
-            background-color: var(--pure-black);
-            color: var(--text-main);
             min-height: 100vh;
+            background-color: var(--pure-black);
+            background-image: linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.52)), url('registergorsel.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
-
-            /* ARKA PLAN GÖRSELİ */
-            background-image: url('registergorsel.png'); 
-            background-size: cover; 
-            background-position: center; 
-            background-attachment: fixed; 
         }
 
-        /* HEADER TASARIMI */
+        /* HEADER */
         header {
-            background: rgba(0, 0, 0, 0.7);
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.72);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
             padding: 20px 50px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
         .logo {
+            display: inline-block;
+            font-family: 'Georgia', 'Times New Roman', serif;
             font-size: 32px;
             font-weight: 900;
-            color: var(--pure-black);
-            text-decoration: none;
             letter-spacing: 2px;
             text-transform: uppercase;
+            color: var(--pure-black);
             -webkit-text-stroke: 1.5px var(--primary-accent);
-            text-shadow: 0 0 15px var(--accent-glow);
-            transition: all 0.3s ease;
-        }
-
-        .logo:hover { color: var(--primary-accent); }
-
-        .header-links {
-            display: flex;
-            gap: 25px;
-            align-items: center;
-        }
-
-        .header-links a {
-            color: var(--text-muted);
+            text-shadow: 0 0 15px var(--accent-glow), 0 0 5px rgba(255, 182, 193, 0.35);
             text-decoration: none;
-            font-size: 15px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            position: relative;
+            line-height: 1.1;
+            transition: transform 0.2s ease, text-shadow 0.2s ease;
         }
 
-        .header-links a::after {
+        .logo:hover {
+            transform: scale(1.03);
+            text-shadow: 0 0 22px rgba(255, 182, 193, 0.9), 0 0 8px rgba(255, 182, 193, 0.5);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            flex-wrap: wrap;
+        }
+
+        .currency-badge {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #d6c8cc;
+            padding: 4px 10px;
+            border: 1px solid rgba(255, 182, 193, 0.28);
+            border-radius: 6px;
+            background: rgba(255, 182, 193, 0.08);
+            user-select: none;
+        }
+
+        nav a,
+        nav button.nav-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: #e6dee1;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        nav a::after,
+        nav button.nav-btn::after {
             content: '';
             position: absolute;
+            left: 0;
+            bottom: -4px;
             width: 0;
             height: 2px;
-            bottom: -5px;
-            left: 0;
-            background-color: var(--primary-accent);
-            transition: width 0.3s ease;
-        }
-
-        .header-links a:hover { color: var(--text-main); }
-        .header-links a:hover::after { width: 100%; }
-
-        /* KAYIT SAYFASI ÖZEL YERLEŞİMİ (Ortalanmış) */
-        .register-wrapper {
-            flex-grow: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-            position: relative;
-        }
-
-        /* CAM EFEKTLİ KART */
-        .glass-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            padding: 40px 40px;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            backdrop-filter: blur(10px);
-            width: 100%;
-            max-width: 550px;
-            position: relative;
-            overflow: hidden;
-            animation: fadeIn 0.8s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .glass-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
             background: var(--primary-accent);
-            box-shadow: 0 0 15px var(--primary-accent);
+            transition: width 0.25s ease;
         }
 
-        .glass-card h2 {
-            font-size: 26px;
-            margin-bottom: 5px;
-            color: var(--text-main);
-            text-align: center;
-            font-weight: 600;
+        nav a:hover,
+        nav a.active,
+        nav button.nav-btn:hover {
+            color: var(--primary-accent);
         }
 
-        .glass-card p.subtitle {
-            text-align: center;
-            color: var(--text-muted);
-            margin-bottom: 25px;
-            font-size: 14px;
+        nav a:hover::after,
+        nav a.active::after,
+        nav button.nav-btn:hover::after {
+            width: 100%;
         }
 
-        /* INPUT GRUPLARI */
-        .input-group {
+        /* ANA ALAN */
+        main {
+            flex: 1;
+            width: 100%;
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 20px 56px;
+        }
+
+        .glass-card {
+            width: 100%;
+            max-width: 580px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 34px 36px 30px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header h1 {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-accent);
+            text-shadow: 0 0 12px rgba(255, 182, 193, 0.3);
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 13.5px;
+            color: #cbbbc0;
+        }
+
+        /* BİLDİRİM KUTUSU */
+        .status-msg {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            margin-bottom: 18px;
+            border: 1px solid transparent;
+            text-align: center;
+        }
+
+        .status-msg.show {
+            display: block;
+        }
+
+        .status-msg.error {
+            background: rgba(255, 107, 107, 0.15);
+            border-color: rgba(255, 107, 107, 0.5);
+            color: #ff9c9c;
+        }
+
+        .status-msg.success {
+            background: rgba(46, 204, 113, 0.15);
+            border-color: rgba(46, 204, 113, 0.5);
+            color: #7bed9f;
+        }
+
+        /* FORM */
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-group {
             margin-bottom: 15px;
         }
 
-        .input-group label {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 6px;
+        .form-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            color: #b5a5aa;
+            margin-bottom: 7px;
         }
 
-        .input-group input, .input-group select {
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid var(--border-color);
-            padding: 14px 15px;
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.76);
+            border: 1px solid #353033;
             border-radius: 10px;
-            font-size: 14px;
             color: var(--text-main);
+            padding: 13px 14px;
+            font-size: 14.5px;
             outline: none;
-            transition: all 0.3s ease;
+            color-scheme: dark;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .input-group select option { background: var(--card-bg); color: white; }
+        .form-group select option {
+            background-color: #141213;
+            color: var(--text-main);
+        }
 
-        .input-group input:focus, .input-group select:focus {
+        .form-group input:focus,
+        .form-group select:focus {
             border-color: var(--primary-accent);
-            box-shadow: 0 0 15px rgba(255, 182, 193, 0.2);
-            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 12px rgba(255, 182, 193, 0.35);
         }
 
-        .form-row {
-            display: flex;
-            gap: 15px;
-        }
-        .form-row .input-group {
-            flex: 1;
+        .form-group input::placeholder {
+            color: #74696e;
         }
 
-        /* SÖZLEŞME ONAYI */
-        .agreement-group {
+        .form-group input:-webkit-autofill,
+        .form-group input:-webkit-autofill:hover,
+        .form-group input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #FFFFFF;
+            -webkit-box-shadow: 0 0 0 1000px #121012 inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        .checkbox-row {
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            margin-bottom: 25px;
-            margin-top: 10px;
+            margin: 6px 0 20px;
             font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
+            color: #d6c8cc;
+            line-height: 1.45;
         }
 
-        .agreement-group a { color: var(--primary-accent); text-decoration: none; transition: color 0.3s; }
-        .agreement-group a:hover { color: #FFC0CB; text-decoration: underline; }
-
-        /* BUTONLAR */
-        .btn {
-            width: 100%;
-            padding: 16px;
-            font-size: 15px;
-            font-weight: bold;
-            border-radius: 10px;
+        .checkbox-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: var(--primary-accent);
             cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-align: center;
-            border: none;
+            flex-shrink: 0;
         }
 
-        .btn-primary { background: var(--primary-accent); color: var(--pure-black); }
-        .btn-primary:hover { background: #FFC0CB; transform: translateY(-2px); box-shadow: 0 10px 25px var(--accent-glow); }
-
-        /* GİRİŞE DÖN LİNKİ */
-        .login-link { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
-        .login-link a { color: var(--primary-accent); text-decoration: none; font-weight: bold; margin-left: 5px; transition: color 0.3s; }
-        .login-link a:hover { color: #FFC0CB; text-decoration: underline; }
-
-        /* --- BAŞARI EKRANI (Üyelik Sonrası) --- */
-        @keyframes popIn {
-            from { opacity: 0; transform: scale(0.8) translate(-50%, -50%); }
-            to { opacity: 1; transform: scale(1) translate(-50%, -50%); }
+        .checkbox-row label {
+            cursor: pointer;
         }
 
-        .success-section {
-            background: var(--card-bg);
-            border: none; 
-            padding: 60px 40px; 
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 -2px 15px var(--success-glow), 0 2px 15px var(--success-glow);  
-            backdrop-filter: blur(12px);
+        .checkbox-row a {
+            color: var(--primary-accent);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .btn-submit {
             width: 100%;
-            max-width: 650px; 
+            background: var(--primary-accent);
+            color: #0e0a0c;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 18px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            box-shadow: 0 0 18px rgba(255, 182, 193, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .form-footer {
+            margin-top: 20px;
             text-align: center;
-            display: none; /* Başlangıçta Gizli */
-            flex-direction: column;
-            align-items: center;
-            position: fixed; 
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-            z-index: 1000; 
+            font-size: 13.5px;
+            color: #b7aab0;
         }
 
-        .success-icon {
-            width: 90px;
-            height: 90px;
-            background: transparent;
-            border: 4px solid var(--success-color);
-            color: var(--success-color);
-            border-radius: 50%;
-            display: flex;
+        .form-footer a {
+            color: var(--primary-accent);
+            font-weight: 700;
+            text-decoration: underline;
+            margin-left: 4px;
+        }
+
+        /* BİLGİ MODALI */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
             justify-content: center;
+            padding: 20px;
+            z-index: 300;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(20, 16, 18, 0.96);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px 26px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-header {
+            display: flex;
             align-items: center;
-            font-size: 45px;
-            margin-bottom: 25px;
-            box-shadow: 0 0 25px var(--success-glow);
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .success-section h2 { font-size: 28px; color: var(--text-main); margin-bottom: 20px; line-height: 1.4; }
-        .success-section p { font-size: 18px; color: var(--text-muted); margin-bottom: 10px; }
-
-        .inline-logo {
-            font-size: 24px; font-weight: 900; color: var(--pure-black); text-decoration: none;
-            letter-spacing: 1px; text-transform: uppercase; -webkit-text-stroke: 1px var(--primary-accent);
-            text-shadow: 0 0 10px var(--accent-glow); transition: all 0.3s ease; display: inline-block;
-            margin-left: 5px; vertical-align: baseline; position: relative; top: 3px;
+        .modal-header h3 {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: var(--primary-accent);
+            font-size: 18px;
         }
 
-        .inline-logo:hover { color: var(--primary-accent); transform: scale(1.05) translateY(-2px); text-shadow: 0 0 20px var(--accent-glow); }
+        .modal-close {
+            background: transparent;
+            border: 1px solid rgba(255, 182, 193, 0.35);
+            color: var(--primary-accent);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+        }
 
+        .modal-close:hover {
+            background: var(--primary-accent);
+            color: var(--pure-black);
+        }
+
+        .modal-body {
+            font-size: 13.8px;
+            color: #e4d4d8;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 14px 20px;
+            }
+            .logo {
+                font-size: 26px;
+            }
+            nav {
+                gap: 14px;
+            }
+            .glass-card {
+                padding: 26px 20px;
+            }
+            .form-row-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
     </style>
 </head>
 <body>
-
     <header>
-        <a href="index.html" class="logo">BiletBul</a>
-        <div class="header-links">
-            <a href="#">🇹🇷 TRY</a>
-            <a href="#">Yardım</a>
+        <a href="index.html" class="logo" title="Ana Sayfaya Dön">BİLETBUL</a>
+        <nav class="nav-links">
+            <span class="currency-badge">TR TRY</span>
+            <button type="button" id="yardimBtn" class="nav-btn">Yardım</button>
             <a href="sorgula.html">Seyahat Sorgula</a>
             <a href="login.html">Üye Girişi</a>
-        </div>
+        </nav>
     </header>
 
-    <div class="register-wrapper">
-        
-        <div class="glass-card" id="registerCard">
-            <h2>Aramıza Katılın</h2>
-            <p class="subtitle">Saniyeler içinde üye ol, avantajları yakala</p>
-            
-            <form id="registerForm">
-                
-                <div class="input-group">
+    <main>
+        <section class="glass-card">
+            <div class="card-header">
+                <h1>Üye Ol</h1>
+                <p>Saniyeler içinde üye ol, avantajları yakala</p>
+            </div>
+
+            <div id="statusMsg" class="status-msg" role="alert"></div>
+
+            <form id="registerForm" autocomplete="on" novalidate>
+                <div class="form-group">
                     <label for="tcNo">TC Kimlik Numarası (11 Hane)</label>
-                    <input type="text" id="tcNo" maxlength="11" placeholder="11122233344" required>
+                    <input type="text" id="tcNo" name="tc_no" inputmode="numeric" maxlength="11" placeholder="Örn: 12345678901" required>
                 </div>
 
-                <div class="form-row">
-                    <div class="input-group">
+                <div class="form-row-2">
+                    <div class="form-group">
                         <label for="ad">Adınız</label>
-                        <input type="text" id="ad" placeholder="Örn: Ayşe" required>
+                        <input type="text" id="ad" name="ad" placeholder="Adınız" required>
                     </div>
-                    <div class="input-group">
+                    <div class="form-group">
                         <label for="soyad">Soyadınız</label>
-                        <input type="text" id="soyad" placeholder="Örn: Yılmaz" required>
+                        <input type="text" id="soyad" name="soy_ad" placeholder="Soyadınız" required>
                     </div>
                 </div>
-                
-                <div class="form-row">
-                    <div class="input-group">
+
+                <div class="form-row-2">
+                    <div class="form-group">
                         <label for="cinsiyet">Cinsiyet</label>
-                        <select id="cinsiyet" required>
-                            <option value="" disabled selected>Seçiniz</option>
+                        <select id="cinsiyet" name="cinsiyet" required>
+                            <option value="">Seçiniz...</option>
                             <option value="K">Kadın</option>
                             <option value="E">Erkek</option>
                         </select>
                     </div>
-                    <div class="input-group">
-                        <label for="phone">Cep Telefonu</label>
-                        <input type="tel" id="phone" placeholder="05XX XXX XX XX" required>
+                    <div class="form-group">
+                        <label for="telefon">Cep Telefonu</label>
+                        <input type="tel" id="telefon" name="telefon" maxlength="15" placeholder="05XX XXX XX XX" required>
                     </div>
                 </div>
 
-                <div class="input-group">
+                <div class="form-group">
                     <label for="email">E-Posta Adresi</label>
-                    <input type="email" id="email" placeholder="ornek@mail.com" required>
+                    <input type="email" id="email" name="e_mail" placeholder="ornek@gmail.com" required>
                 </div>
 
-                <div class="form-row">
-                    <div class="input-group">
-                        <label for="password">Şifre</label>
-                        <input type="password" id="password" placeholder="••••••••" required>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="sifre">Şifre</label>
+                        <input type="password" id="sifre" name="sifre" placeholder="En az 6 karakter" required>
                     </div>
-                    <div class="input-group">
-                        <label for="confirm_password">Şifre Tekrar</label>
-                        <input type="password" id="confirm_password" placeholder="••••••••" required>
+                    <div class="form-group">
+                        <label for="sifreTekrar">Şifre Tekrar</label>
+                        <input type="password" id="sifreTekrar" name="sifre_tekrar" placeholder="Şifrenizi tekrar girin" required>
                     </div>
                 </div>
 
-                <div class="agreement-group">
-                    <input type="checkbox" id="agreement" style="width:16px; height:16px; margin-top: 3px; accent-color: var(--primary-accent);" required>
-                    <label for="agreement">
-                        <a href="#">Kullanım Koşulları</a>'nı ve <a href="#">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.
+                <div class="checkbox-row">
+                    <input type="checkbox" id="kosullar" required>
+                    <label for="kosullar">
+                        <a href="#" id="kosullarLink">Kullanım Koşulları</a>'nı ve
+                        <a href="#" id="gizlilikLink">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.
                     </label>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Üyeliğimi Oluştur</button>
-                
-                <div class="login-link">
-                    Zaten üye misiniz? <a href="login.html">Giriş Yap</a>
-                </div>
+                <button type="submit" id="registerBtn" class="btn-submit">Üyeliğimi Oluştur</button>
             </form>
-        </div>
 
-        <div class="success-section" id="successSection">
-            <div class="success-icon">✔</div>
-            <h2>Üyeliğiniz başarılı şekilde oluşturulmuştur!</h2>
-            <p>Gezi rotan hazırsa hadi <a href="index.html" class="inline-logo">BiletBul</a>!</p>
-        </div>
+            <div class="form-footer">
+                Zaten üye misiniz?<a href="login.html">Giriş Yap</a>
+            </div>
+        </section>
+    </main>
 
+    <!-- BİLGİ MODALI -->
+    <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="infoModalTitle">Bilgilendirme</h3>
+                <button type="button" id="infoModalClose" class="modal-close" aria-label="Kapat">&times;</button>
+            </div>
+            <div id="infoModalBody" class="modal-body"></div>
+        </div>
     </div>
 
     <script>
-        document.getElementById('registerForm').addEventListener('submit', async function(e) {
-            e.preventDefault(); 
-            
-            const sifre = document.getElementById('password').value;
-            const sifreTekrar = document.getElementById('confirm_password').value;
-            
-            if(sifre !== sifreTekrar) {
-                alert("Şifreler birbiriyle eşleşmiyor!");
-                return;
-            }
+        function showStatus(message, type = 'error') {
+            const box = document.getElementById('statusMsg');
+            box.textContent = message;
+            box.className = `status-msg show ${type}`;
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
 
-            const tcNo = document.getElementById('tcNo').value;
-            if(tcNo.length !== 11) {
-                alert("TC Kimlik Numarası 11 haneli olmalıdır!");
-                return;
-            }
+        function clearStatus() {
+            const box = document.getElementById('statusMsg');
+            box.textContent = '';
+            box.className = 'status-msg';
+        }
 
-            const btn = document.querySelector('.btn-primary');
-            btn.innerHTML = "⏳ Kaydediliyor...";
-            btn.disabled = true;
+        function openModal(title, text) {
+            document.getElementById('infoModalTitle').textContent = title;
+            document.getElementById('infoModalBody').textContent = text;
+            document.getElementById('infoModal').classList.add('open');
+        }
 
-            const userData = {
-                tcNo: tcNo,
-                ad: document.getElementById('ad').value,
-                soyad: document.getElementById('soyad').value,
-                cinsiyet: document.getElementById('cinsiyet').value,
-                telefon: document.getElementById('phone').value,
-                email: document.getElementById('email').value,
-                sifre: sifre
-            };
+        function closeModal() {
+            document.getElementById('infoModal').classList.remove('open');
+        }
 
-            try {
-                const response = await fetch('http://localhost:3000/api/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(userData)
-                });
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('registerForm');
+            const registerBtn = document.getElementById('registerBtn');
+            const tcInput = document.getElementById('tcNo');
+            const telInput = document.getElementById('telefon');
+            const defaultBtnText = registerBtn.textContent;
 
-                const data = await response.json();
+            // TC alanına sadece rakam girilsin
+            tcInput.addEventListener('input', () => {
+                tcInput.value = tcInput.value.replace(/\D/g, '').slice(0, 11);
+            });
 
-                if (data.success) {
-                    // Üyelik formunu gizle
-                    document.getElementById('registerCard').style.display = 'none';
-                    // Başarı ekranını animasyonla göster (Glow efektli asil ekran)
-                    document.getElementById('successSection').style.display = 'flex';
-                    
-                    // 7 Saniye sonra giriş ekranına yolla
-                    setTimeout(() => {
-                        window.location.href = "login.html";
-                    }, 7000);
-                } else {
-                    alert(data.message);
-                    btn.innerHTML = "Üyeliğimi Oluştur";
-                    btn.disabled = false;
+            // Telefon alanında boşluk veya tireye izin ver, en fazla 15 karakter
+            telInput.addEventListener('input', () => {
+                telInput.value = telInput.value.replace(/[^\d\s()-]/g, '').slice(0, 15);
+            });
+
+            // Modal bağlantıları
+            document.getElementById('yardimBtn').addEventListener('click', () => {
+                openModal(
+                    'Yardım',
+                    'Üyelik oluştururken 11 haneli TC Kimlik Numaranızı, geçerli cep telefonu numaranızı (05XXXXXXXXX) ve daha önce kayıtlı olmayan e-posta adresinizi giriniz.'
+                );
+            });
+
+            document.getElementById('kosullarLink').addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal(
+                    'Kullanım Koşulları',
+                    'BiletBul hesabınızla yaptığınız bilet satın alma, sorgulama ve iade işlemlerinde girdiğiniz yolcu ve iletişim bilgilerinin doğru olması sizin sorumluluğunuzdadır.'
+                );
+            });
+
+            document.getElementById('gizlilikLink').addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal(
+                    'Gizlilik Politikası',
+                    'Kişisel bilgileriniz yalnızca bilet oluşturma, doğrulama ve iade işlemleri için sistemde tutulur. Şifreleriniz veritabanında şifrelenmiş (hash) olarak saklanır.'
+                );
+            });
+
+            document.getElementById('infoModalClose').addEventListener('click', closeModal);
+            document.getElementById('infoModal').addEventListener('click', (e) => {
+                if (e.target.id === 'infoModal') closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            // Üyelik kayıt gönderimi
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearStatus();
+
+                const tc_no = tcInput.value.replace(/\D/g, '');
+                const ad = document.getElementById('ad').value.trim();
+                const soy_ad = document.getElementById('soyad').value.trim();
+                const cinsiyetRaw = document.getElementById('cinsiyet').value.trim();
+                const cinsiyet = cinsiyetRaw.toUpperCase().startsWith('K')
+                    ? 'K'
+                    : (cinsiyetRaw.toUpperCase().startsWith('E') ? 'E' : '');
+                const telefon = telInput.value.replace(/\D/g, '');
+                const e_mail = document.getElementById('email').value.trim();
+                const sifre = document.getElementById('sifre').value;
+                const sifreTekrar = document.getElementById('sifreTekrar').value;
+                const kosullar = document.getElementById('kosullar').checked;
+
+                if (!tc_no || !ad || !soy_ad || !cinsiyet || !telefon || !e_mail || !sifre || !sifreTekrar) {
+                    showStatus('Lütfen tüm alanları eksiksiz doldurunuz.', 'error');
+                    return;
                 }
 
-            } catch(err) {
-                console.error("Kayıt hatası:", err);
-                alert("Sunucu ile bağlantı kurulamadı!");
-                btn.innerHTML = "Üyeliğimi Oluştur";
-                btn.disabled = false;
-            }
+                if (!/^\d{11}$/.test(tc_no)) {
+                    showStatus('TC Kimlik Numaranız 11 haneli ve sadece rakamlardan oluşmalıdır.', 'error');
+                    return;
+                }
+
+                if (telefon.length < 10 || telefon.length > 11) {
+                    showStatus('Lütfen geçerli bir cep telefonu numarası giriniz (Örn: 05XX XXX XX XX).', 'error');
+                    return;
+                }
+
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e_mail)) {
+                    showStatus('Lütfen geçerli bir e-posta adresi giriniz.', 'error');
+                    return;
+                }
+
+                if (sifre.length < 6) {
+                    showStatus('Şifreniz en az 6 karakter olmalıdır.', 'error');
+                    return;
+                }
+
+                if (sifre !== sifreTekrar) {
+                    showStatus('Girdiğiniz şifreler birbiriyle eşleşmiyor.', 'error');
+                    return;
+                }
+
+                if (!kosullar) {
+                    showStatus('Devam etmek için Kullanım Koşulları ve Gizlilik Politikası\'nı onaylamalısınız.', 'error');
+                    return;
+                }
+
+                registerBtn.disabled = true;
+                registerBtn.textContent = 'KAYDEDİLİYOR...';
+
+                try {
+                    const res = await fetch('/api/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({
+                            tc_no,
+                            tcNo: tc_no,
+                            ad,
+                            soy_ad,
+                            soyad: soy_ad,
+                            cinsiyet,
+                            telefon,
+                            e_mail,
+                            email: e_mail,
+                            sifre
+                        })
+                    });
+
+                    let data = {};
+                    try {
+                        data = await res.json();
+                    } catch (_) {
+                        throw new Error('Sunucudan geçersiz yanıt alındı.');
+                    }
+
+                    if (!res.ok || !data.success) {
+                        registerBtn.disabled = false;
+                        registerBtn.textContent = defaultBtnText;
+                        showStatus(data.message || 'Kayıt işlemi tamamlanamadı.', 'error');
+                        return;
+                    }
+
+                    showStatus(data.message || 'Üyeliğiniz başarıyla oluşturuldu! Giriş sayfasına yönlendiriliyorsunuz...', 'success');
+                    form.reset();
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1500);
+                } catch (err) {
+                    console.error('Kayıt hatası:', err);
+                    registerBtn.disabled = false;
+                    registerBtn.textContent = defaultBtnText;
+                    showStatus('Sunucuya bağlanılamadı. Node.js sunucusunun çalıştığından emin olun.', 'error');
+                }
+            });
         });
     </script>
-
+    <script src="session-ui.js"></script>
 </body>
 </html>
